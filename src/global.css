@@ -3,8 +3,25 @@
 @tailwind utilities;
 
 :root {
+  /* Light theme (Setup / Scoresheet screens) */
+  --color-background: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f8f9fb;
+  --color-surface-muted: #eef1f5;
+  --color-border: #e4e7ec;
+  --color-border-strong: #d0d5dd;
+  --color-foreground: #101828;
+  --color-foreground-secondary: #475467;
+  --color-foreground-muted: #667085;
+  --color-accent: #2563eb;
+  --color-accent-soft: #eff4ff;
+  --color-accent-text: #2563eb;
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+
   --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji,
+    Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji,
     Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono,
@@ -13,4 +30,31 @@
     "SF Pro Rounded", "Hiragino Maru Gothic ProN", Meiryo, "MS PGothic",
     sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
+}
+
+.dark, .theme-dark {
+  /* Dark theme (Timekeeper / Scorer / Display screens) */
+  --color-background: #0c0e12;
+  --color-surface: #15181d;
+  --color-surface-alt: #1a1e24;
+  --color-surface-muted: #252a32;
+  --color-border: #272c34;
+  --color-border-strong: #3a404a;
+  --color-foreground: #f3f4f6;
+  --color-foreground-secondary: #b6bcc7;
+  --color-foreground-muted: #8a919d;
+  --color-accent: #3b82f6;
+  --color-accent-soft: rgba(59, 130, 246, 0.16);
+  --color-accent-text: #93b4fb;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    background-color: var(--color-background);
+  }
 }
