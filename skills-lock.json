@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "styling-nativewind-v4-expo": {
+      "commit": "2b11ad44d295d6af3687c6b062474a50493fe41e",
+      "computedHash": "bd2f848f139315fc467020a024b47095f57915262c6e1471af12078ddf6a2678",
+      "skillPath": "styling-nativewind-v4-expo/SKILL.md",
+      "source": "tristanmanchester/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
