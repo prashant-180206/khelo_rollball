@@ -1,5 +1,12 @@
 {
   "skills": {
+    "plantuml": {
+      "commit": "81f2a0037d5510031ea9bd3fb668fd454ac2cfad",
+      "computedHash": "13648138aa73b07cb7bff9b4a02811bf833ecd699727438866c3a0c36f1cfa00",
+      "skillPath": "skills/plantuml/SKILL.md",
+      "source": "samonysh/plantuml-skill",
+      "sourceType": "github"
+    },
     "styling-nativewind-v4-expo": {
       "commit": "2b11ad44d295d6af3687c6b062474a50493fe41e",
       "computedHash": "bd2f848f139315fc467020a024b47095f57915262c6e1471af12078ddf6a2678",
