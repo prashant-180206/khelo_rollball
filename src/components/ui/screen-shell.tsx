@@ -8,6 +8,7 @@ type ScreenShellProps = {
   children: React.ReactNode;
   tone?: 'light' | 'dark';
   scroll?: boolean;
+  showHeader?: boolean;
   contentClassName?: string;
   maxWidth?: number;
 };
@@ -16,6 +17,7 @@ export function ScreenShell({
   children,
   tone = 'light',
   scroll = true,
+  showHeader = true,
   contentClassName = '',
   maxWidth = 1320,
 }: ScreenShellProps) {
@@ -25,7 +27,7 @@ export function ScreenShell({
     <View className={`flex-1 ${bg} ${tone === 'dark' ? 'dark' : ''}`}>
       <StatusBar style={tone === 'dark' ? 'light' : 'dark'} />
       <SafeAreaView className={`flex-1 ${bg}`} edges={['top', 'left', 'right']}>
-        <AppHeader tone={tone} />
+        {showHeader ? <AppHeader tone={tone} /> : null}
         {scroll ? (
           <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }}>
             <View
