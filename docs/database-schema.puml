@@ -1,0 +1,529 @@
+@startuml
+<style>
+root {
+  FontName Helvetica
+  FontSize 12
+  FontColor #000000
+  BackGroundColor #FFFFFF
+  LineColor #000000
+  LineThickness 0.75
+  RoundCorner 0
+  Shadowing 0
+}
+
+title { FontSize 14; FontStyle bold; FontColor #000000; BackGroundColor transparent; LineColor transparent; LineThickness 0 }
+note { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+
+sequenceDiagram {
+  actor       { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  participant { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  lifeLine    { BackGroundColor #FFFFFF; LineColor #000000; LineStyle 5-5; LineThickness 0.75 }
+  group       { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow       { LineColor #000000; LineThickness 0.75; FontColor #000000 }
+}
+
+classDiagram {
+  class { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow { LineColor #000000; LineThickness 0.75 }
+}
+
+activityDiagram {
+  activity { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000; RoundCorner 10 }
+  diamond  { BackGroundColor #FFFFFF; LineColor #000000 }
+  arrow    { LineColor #000000; LineThickness 0.75 }
+}
+
+useCaseDiagram {
+  actor     { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  usecase   { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  rectangle { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow     { LineColor #000000; LineThickness 0.75 }
+}
+
+componentDiagram {
+  actor     { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  component { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  package   { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  node      { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  database  { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  cloud     { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow     { LineColor #000000; LineThickness 0.75 }
+}
+
+stateDiagram {
+  state { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow { LineColor #000000; LineThickness 0.75 }
+}
+</style>
+hide circle
+
+title Khelo Roll Ball - Match Management Database Schema
+
+package "Competition, Venue & Reference Data" {
+  class Competition {
+    +id : uuid <<PK>>
+    +name : varchar
+    +season_year : int
+    +organizer : varchar
+  }
+
+  class Venue {
+    +id : uuid <<PK>>
+    +name : varchar
+    +city : varchar
+  }
+
+  class Court {
+    +id : uuid <<PK>>
+    +venue_id : uuid <<FK>>
+    +label : varchar
+  }
+
+  class Team {
+    +id : uuid <<PK>>
+    +name : varchar
+    +short_code : varchar <<UNIQUE>>
+    +color_hex : varchar
+  }
+
+  class Player {
+    +id : uuid <<PK>>
+    +team_id : uuid <<FK>>
+    +jersey_no : varchar
+    +full_name : varchar
+    +display_name : varchar
+    +is_active : boolean
+  }
+
+  class RulePreset {
+    +id : uuid <<PK>>
+    +name : TimingPreset <<UNIQUE>>
+    +age_group : AgeGroup
+    +half_duration_min : int
+    +half_time_interval_min : int
+    +timeouts_per_half : int
+    +timeout_duration_sec : int
+    +note : varchar
+  }
+}
+
+package "Match Setup & Roster" {
+  class Match {
+    +id : uuid <<PK>>
+    +match_code : varchar <<UNIQUE>>
+    +match_no : varchar
+    +competition_id : uuid <<FK>>
+    +court_id : uuid <<FK>>
+    +category : MatchCategory
+    +age_group : AgeGroup
+    +stage : MatchStage
+    +scheduled_date : date
+    +start_time : time
+    +status : MatchStatus
+    +toss_won_by_team_id : uuid <<FK, nullable>>
+    +toss_choice : TossChoice
+    +winner_team_id : uuid <<FK, nullable>>
+    +grand_goal_player_id : uuid <<FK, nullable>>
+    +created_at : timestamp
+    +updated_at : timestamp
+  }
+
+  class MatchRule {
+    +id : uuid <<PK>>
+    +match_id : uuid <<FK, UNIQUE>>
+    +preset_id : uuid <<FK, nullable>>
+    +preset_name : TimingPreset
+    +half_duration_min : int
+    +half_time_interval_min : int
+    +timeouts_per_half_per_team : int
+    +timeout_duration_sec : int
+    +extra_time_enabled : boolean
+    +extra_time_timeouts_enabled : boolean
+    +yellow_card_suspension_min : int
+    +personal_fouls_send_off : int
+    +team_foul_penalty_threshold : int
+  }
+
+  class MatchParticipant {
+    +id : uuid <<PK>>
+    +match_id : uuid <<FK>>
+    +team_id : uuid <<FK>>
+    +side : TeamSide
+    +display_label : TeamDisplayLabel
+    +score : int
+    +team_fouls : int
+    +timeouts_used : int
+    +timeouts_allowed : int
+    +possession_seconds : int
+    +possession_pct : decimal
+    +is_winner : boolean
+  }
+
+  class MatchPlayer {
+    +id : uuid <<PK>>
+    +match_participant_id : uuid <<FK>>
+    +player_id : uuid <<FK>>
+    +jersey_no : varchar
+    +name_snapshot : varchar
+    +squad_role : SquadRole
+    +is_captain : boolean
+    +is_goalkeeper : boolean
+    +status : PlayerStatus
+    +suspension_remaining_secs : int
+  }
+
+  class PlayerMatchStat {
+    +id : uuid <<PK>>
+    +match_player_id : uuid <<FK, UNIQUE>>
+    +goals_p1 : int
+    +goals_p2 : int
+    +goals_p3 : int
+    +goals_p4 : int
+    +assists : int
+    +personal_fouls : int
+    +other_fouls : int
+    +yellow_cards : int
+    +red_cards : int
+  }
+
+  class TeamOfficial {
+    +id : uuid <<PK>>
+    +match_participant_id : uuid <<FK>>
+    +role : TeamOfficialRole
+    +name : varchar
+  }
+
+  class MatchOfficial {
+    +id : uuid <<PK>>
+    +match_id : uuid <<FK>>
+    +role : MatchOfficialRole
+    +name : varchar
+  }
+}
+
+package "Live Match Operations" {
+  class MatchPeriod {
+    +id : uuid <<PK>>
+    +match_id : uuid <<FK>>
+    +sequence_no : int
+    +code : PeriodCode
+    +label : varchar
+    +short_code : varchar
+    +duration_min : int
+    +is_extra_time : boolean
+    +status : PeriodStatus
+    +home_goals : int
+    +away_goals : int
+    +started_at : timestamp
+    +ended_at : timestamp
+  }
+
+  class MatchLiveState {
+    +match_id : uuid <<PK, FK>>
+    +current_period_id : uuid <<FK, nullable>>
+    +timer_status : TimerStatus
+    +clock_remaining_secs : int
+    +clock_elapsed_secs : int
+    +period_label : varchar
+    +period_short : varchar
+    +active_possession_participant_id : uuid <<FK, nullable>>
+    +buzzer_status : BuzzerStatus
+    +last_event_id : uuid <<FK, nullable>>
+    +updated_at : timestamp
+  }
+
+  class MatchEvent {
+    +id : uuid <<PK>>
+    +match_id : uuid <<FK>>
+    +match_period_id : uuid <<FK>>
+    +sequence_no : int
+    +game_clock_secs : int
+    +event_type : EventType
+    +match_participant_id : uuid <<FK, nullable>>
+    +match_player_id : uuid <<FK, nullable>>
+    +assist_match_player_id : uuid <<FK, nullable>>
+    +title : varchar
+    +detail : varchar
+    +result_text : varchar
+    +home_score_after : int
+    +away_score_after : int
+    +suspension_secs : int
+    +status : EventStatus
+    +created_at : timestamp
+  }
+
+  class Timeout {
+    +id : uuid <<PK>>
+    +match_id : uuid <<FK>>
+    +match_participant_id : uuid <<FK>>
+    +match_period_id : uuid <<FK>>
+    +started_clock_secs : int
+    +duration_sec : int
+    +status : TimeoutStatus
+    +ended_at : timestamp
+  }
+
+  class PlayerSuspension {
+    +id : uuid <<PK>>
+    +match_player_id : uuid <<FK>>
+    +trigger_event_id : uuid <<FK>>
+    +started_clock_secs : int
+    +duration_sec : int
+    +ends_clock_secs : int
+    +status : SuspensionStatus
+  }
+}
+
+package "Scoresheet & Sign-off" {
+  class Scoresheet {
+    +id : uuid <<PK>>
+    +match_id : uuid <<FK, UNIQUE>>
+    +match_code : varchar
+    +status : ScoresheetStatus
+    +remarks : varchar
+    +generated_at : timestamp
+    +verified_at : timestamp
+  }
+
+  class ScoresheetSignoff {
+    +id : uuid <<PK>>
+    +scoresheet_id : uuid <<FK>>
+    +role_code : SignoffRole
+    +role_label : varchar
+    +signer_name : varchar
+    +match_player_id : uuid <<FK, nullable>>
+    +match_official_id : uuid <<FK, nullable>>
+    +is_signed : boolean
+    +signed_at : timestamp
+    +signature_svg : text
+  }
+
+  class ScoresheetVerification {
+    +id : uuid <<PK>>
+    +scoresheet_id : uuid <<FK>>
+    +check_code : VerificationCheck
+    +label : varchar
+    +value_text : varchar
+    +passed : boolean
+    +checked_at : timestamp
+  }
+}
+
+package "Enumerations" {
+  enum MatchCategory <<enumeration>> {
+    Men
+    Women
+  }
+
+  enum AgeGroup <<enumeration>> {
+    Senior_Above17
+    Junior_Under17
+    SubJunior_Under14
+    Mini_Under11
+  }
+
+  enum MatchStage <<enumeration>> {
+    Group
+    RoundOf16
+    QuarterFinal
+    SemiFinal
+    Final
+  }
+
+  enum MatchStatus <<enumeration>> {
+    Scheduled
+    Setup
+    Running
+    Paused
+    HalfTime
+    Completed
+    Abandoned
+  }
+
+  enum TossChoice <<enumeration>> {
+    BallPossession
+    GoalPostSide
+  }
+
+  enum TimingPreset <<enumeration>> {
+    Senior
+    Junior
+    SubJunior
+    Mini
+    Custom
+  }
+
+  enum TeamSide <<enumeration>> {
+    Home
+    Away
+  }
+
+  enum TeamDisplayLabel <<enumeration>> {
+    TeamA
+    TeamB
+  }
+
+  enum SquadRole <<enumeration>> {
+    StartingSix
+    Bench
+  }
+
+  enum PlayerStatus <<enumeration>> {
+    Active
+    Suspended
+    Injured
+  }
+
+  enum TeamOfficialRole <<enumeration>> {
+    Coach
+    Manager
+  }
+
+  enum MatchOfficialRole <<enumeration>> {
+    Referee1
+    Referee2
+    Timekeeper
+    Scorer
+    TableOfficial1
+    TableOfficial2
+    LineReferee1
+    LineReferee2
+    MatchCommissioner
+  }
+
+  enum PeriodCode <<enumeration>> {
+    FirstHalf
+    HalfTime
+    SecondHalf
+    ExtraTime1
+    ExtraTime2
+    GrandGoal
+    FullTime
+  }
+
+  enum PeriodStatus <<enumeration>> {
+    Pending
+    Active
+    Completed
+  }
+
+  enum TimerStatus <<enumeration>> {
+    Ready
+    Running
+    Paused
+    Stopped
+  }
+
+  enum BuzzerStatus <<enumeration>> {
+    Ready
+    Sounding
+  }
+
+  enum EventType <<enumeration>> {
+    Goal
+    PersonalFoul
+    YellowCard
+    RedCard
+    Timeout
+    HalfTime
+    FullTime
+    GrandGoal
+  }
+
+  enum EventStatus <<enumeration>> {
+    Active
+    Undone
+  }
+
+  enum TimeoutStatus <<enumeration>> {
+    Running
+    Completed
+    Cancelled
+  }
+
+  enum SuspensionStatus <<enumeration>> {
+    Active
+    Completed
+  }
+
+  enum ScoresheetStatus <<enumeration>> {
+    Draft
+    AwaitingSignOff
+    VerifiedLocked
+  }
+
+  enum SignoffRole <<enumeration>> {
+    CaptainA
+    CaptainB
+    TableOfficial1
+    TableOfficial2
+    Referee1
+    Referee2
+    LineReferee1
+    LineReferee2
+    MatchCommissioner
+  }
+
+  enum VerificationCheck <<enumeration>> {
+    MatchCompleted
+    GoalsReconcileWithScore
+    NoTimeoutRunning
+  }
+}
+
+Competition "1" -- "*" Match : organizes
+Venue "1" -- "*" Court : contains
+Court "1" -- "*" Match : hosts
+Team "1" -- "*" Player : registers
+Team "0..1" -- "0..*" Match : wins toss
+Team "0..1" -- "0..*" Match : wins match
+Player "0..1" -- "0..*" Match : scores grand goal
+RulePreset "0..1" -- "0..*" MatchRule : based on
+
+Match "1" *-- "2" MatchParticipant : fielded in
+Match "1" *-- "1" MatchRule : governed by
+Match "1" *-- "1" MatchLiveState : has live state
+Match "1" *-- "*" MatchPeriod : divided into
+Match "1" *-- "*" MatchOfficial : staffed by
+Match "1" *-- "*" MatchEvent : records
+Match "1" *-- "*" Timeout : tracks
+Match "1" *-- "1" Scoresheet : produces
+
+Team "1" -- "0..*" MatchParticipant : participates as
+MatchParticipant "1" *-- "*" MatchPlayer : registers
+MatchParticipant "1" *-- "*" TeamOfficial : appoints
+MatchParticipant "1" *-- "*" Timeout : calls
+MatchParticipant "0..1" -- "0..*" MatchEvent : attributed to
+MatchParticipant "0..1" -- "0..1" MatchLiveState : has possession
+
+Player "1" -- "0..*" MatchPlayer : plays as
+MatchPlayer "1" *-- "1" PlayerMatchStat : accumulates
+MatchPlayer "1" *-- "*" PlayerSuspension : serves
+MatchPlayer "0..1" -- "0..*" MatchEvent : primary player
+MatchPlayer "0..1" -- "0..*" MatchEvent : assist player
+MatchPlayer "0..1" -- "0..*" ScoresheetSignoff : captain signatory
+
+MatchPeriod "1" -- "0..*" MatchEvent : contains
+MatchPeriod "1" -- "0..*" Timeout : occurs in
+MatchPeriod "0..1" -- "0..1" MatchLiveState : is current period
+
+MatchEvent "1" -- "0..1" PlayerSuspension : triggers
+MatchEvent "0..1" -- "0..1" MatchLiveState : is last action
+
+MatchOfficial "0..1" -- "0..*" ScoresheetSignoff : official signatory
+Scoresheet "1" *-- "*" ScoresheetSignoff : requires
+Scoresheet "1" *-- "*" ScoresheetVerification : checks
+
+note bottom of PlayerMatchStat
+  goals_p1 + goals_p2 = 1st Half goals;
+  goals_p3 + goals_p4 = 2nd Half goals.
+  Display tags are derived: GK and C from MatchPlayer flags;
+  1G from total goals; 1/3 PF from personal_fouls / MatchRule.personal_fouls_send_off.
+end note
+
+note bottom of MatchLiveState
+  clock_remaining_secs and clock_elapsed_secs store the match clock;
+  the UI formats them as mm:ss. last_event_id backs the "Undo" action.
+end note
+
+@enduml
