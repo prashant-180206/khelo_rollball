@@ -7,29 +7,29 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: "var(--color-background)",
+        background: "rgb(var(--color-background) / <alpha-value>)",
         surface: {
-          DEFAULT: "var(--color-surface)",
-          alt: "var(--color-surface-alt)",
-          muted: "var(--color-surface-muted)",
+          DEFAULT: "rgb(var(--color-surface) / <alpha-value>)",
+          alt: "rgb(var(--color-surface-alt) / <alpha-value>)",
+          muted: "rgb(var(--color-surface-muted) / <alpha-value>)",
         },
         border: {
-          DEFAULT: "var(--color-border)",
-          strong: "var(--color-border-strong)",
+          DEFAULT: "rgb(var(--color-border) / <alpha-value>)",
+          strong: "rgb(var(--color-border-strong) / <alpha-value>)",
         },
         foreground: {
-          DEFAULT: "var(--color-foreground)",
-          secondary: "var(--color-foreground-secondary)",
-          muted: "var(--color-foreground-muted)",
+          DEFAULT: "rgb(var(--color-foreground) / <alpha-value>)",
+          secondary: "rgb(var(--color-foreground-secondary) / <alpha-value>)",
+          muted: "rgb(var(--color-foreground-muted) / <alpha-value>)",
         },
         accent: {
-          DEFAULT: "var(--color-accent)",
-          soft: "var(--color-accent-soft)",
-          text: "var(--color-accent-text)",
+          DEFAULT: "rgb(var(--color-accent) / <alpha-value>)",
+          soft: "rgb(var(--color-accent-soft) / <alpha-value>)",
+          text: "rgb(var(--color-accent-text) / <alpha-value>)",
         },
-        success: "var(--color-success)",
-        warning: "var(--color-warning)",
-        danger: "var(--color-danger)",
+        success: "rgb(var(--color-success) / <alpha-value>)",
+        warning: "rgb(var(--color-warning) / <alpha-value>)",
+        danger: "rgb(var(--color-danger) / <alpha-value>)",
       },
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],

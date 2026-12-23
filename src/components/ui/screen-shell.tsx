@@ -29,7 +29,7 @@ export function ScreenShell({
         {scroll ? (
           <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }}>
             <View
-              className={`mx-auto w-full px-4 py-6 md:px-6 ${contentClassName}`}
+              className={`mx-auto w-full px-4 py-6 md:px-8 ${contentClassName}`}
               style={{ maxWidth }}
             >
               {children}
@@ -37,7 +37,7 @@ export function ScreenShell({
           </ScrollView>
         ) : (
           <View
-            className={`mx-auto w-full flex-1 px-4 py-6 md:px-6 ${contentClassName}`}
+            className={`mx-auto w-full flex-1 px-4 py-6 md:px-8 ${contentClassName}`}
             style={{ maxWidth }}
           >
             {children}
