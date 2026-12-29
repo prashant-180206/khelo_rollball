@@ -1,0 +1,566 @@
+[
+ {
+  "id": "mah",
+  "name": "Maharashtra",
+  "code": "MAH",
+  "color": "#2563EB",
+  "coach": "Vikram Bhosale",
+  "manager": "Anil Raut",
+  "players": [
+   {
+    "jersey": "1",
+    "name": "Aditya Kulkarni",
+    "starter": true,
+    "gk": true,
+    "captain": false
+   },
+   {
+    "jersey": "4",
+    "name": "Rohan Patil",
+    "starter": true,
+    "gk": false,
+    "captain": true
+   },
+   {
+    "jersey": "7",
+    "name": "Sahil Deshmukh",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "9",
+    "name": "Omkar Jadhav",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "10",
+    "name": "Yash Shinde",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "11",
+    "name": "Pranav More",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "12",
+    "name": "Kunal Pawar",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "13",
+    "name": "Nikhil Gaikwad",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "14",
+    "name": "Tejas Salunkhe",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "15",
+    "name": "Vedant Joshi",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "16",
+    "name": "Harsh Chavan",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "20",
+    "name": "Siddharth Kale",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   }
+  ]
+ },
+ {
+  "id": "kar",
+  "name": "Karnataka",
+  "code": "KAR",
+  "color": "#DC2626",
+  "coach": "Ramesh Iyer",
+  "manager": "Prakash Murthy",
+  "players": [
+   {
+    "jersey": "1",
+    "name": "Kiran Gowda",
+    "starter": true,
+    "gk": true,
+    "captain": false
+   },
+   {
+    "jersey": "3",
+    "name": "Manoj Shetty",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "5",
+    "name": "Darshan Hegde",
+    "starter": true,
+    "gk": false,
+    "captain": true
+   },
+   {
+    "jersey": "8",
+    "name": "Akash Naik",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "10",
+    "name": "Suraj Rao",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "17",
+    "name": "Pavan Kumar",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "2",
+    "name": "Rakesh Bhat",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "6",
+    "name": "Nitin Poojary",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "12",
+    "name": "Abhishek Reddy",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "14",
+    "name": "Santosh Patil",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "18",
+    "name": "Varun Kamath",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "22",
+    "name": "Girish Acharya",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   }
+  ]
+ },
+ {
+  "id": "tn",
+  "name": "Tamil Nadu",
+  "code": "TN",
+  "color": "#EA580C",
+  "coach": "S. Raghavan",
+  "manager": "K. Senthil",
+  "players": [
+   {
+    "jersey": "1",
+    "name": "Arun Kumar",
+    "starter": true,
+    "gk": true,
+    "captain": false
+   },
+   {
+    "jersey": "2",
+    "name": "Balaji Srinivasan",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "8",
+    "name": "Karthik Raja",
+    "starter": true,
+    "gk": false,
+    "captain": true
+   },
+   {
+    "jersey": "9",
+    "name": "Dinesh Murugan",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "11",
+    "name": "Vignesh Ravi",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "14",
+    "name": "Praveen Selvam",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "3",
+    "name": "Ashwin Babu",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "5",
+    "name": "Gokul Natarajan",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "7",
+    "name": "Hari Prasad",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "10",
+    "name": "Saravanan M.",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "15",
+    "name": "Tamil Selvan",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "21",
+    "name": "Lokesh Kannan",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   }
+  ]
+ },
+ {
+  "id": "guj",
+  "name": "Gujarat",
+  "code": "GUJ",
+  "color": "#0D9488",
+  "coach": "Mehul Shah",
+  "manager": "Hitesh Patel",
+  "players": [
+   {
+    "jersey": "1",
+    "name": "Jay Mehta",
+    "starter": true,
+    "gk": true,
+    "captain": false
+   },
+   {
+    "jersey": "5",
+    "name": "Parth Desai",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "6",
+    "name": "Dhruv Trivedi",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "10",
+    "name": "Krunal Joshi",
+    "starter": true,
+    "gk": false,
+    "captain": true
+   },
+   {
+    "jersey": "12",
+    "name": "Harsh Vora",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "19",
+    "name": "Nirav Bhatt",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "2",
+    "name": "Rushil Parikh",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "3",
+    "name": "Smit Rana",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "8",
+    "name": "Yash Solanki",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "11",
+    "name": "Meet Chauhan",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "14",
+    "name": "Aarav Dave",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "23",
+    "name": "Kavan Thakkar",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   }
+  ]
+ },
+ {
+  "id": "pun",
+  "name": "Punjab",
+  "code": "PUN",
+  "color": "#7C3AED",
+  "coach": "Gurpreet Sandhu",
+  "manager": "Harjit Gill",
+  "players": [
+   {
+    "jersey": "1",
+    "name": "Arshdeep Singh",
+    "starter": true,
+    "gk": true,
+    "captain": false
+   },
+   {
+    "jersey": "4",
+    "name": "Manpreet Brar",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "7",
+    "name": "Jaskaran Dhillon",
+    "starter": true,
+    "gk": false,
+    "captain": true
+   },
+   {
+    "jersey": "9",
+    "name": "Navjot Grewal",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "13",
+    "name": "Simran Bains",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "16",
+    "name": "Karan Sidhu",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "2",
+    "name": "Harman Virk",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "5",
+    "name": "Rajveer Mann",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "8",
+    "name": "Amrit Pal",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "10",
+    "name": "Tejinder Kang",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "12",
+    "name": "Gagan Bhullar",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "20",
+    "name": "Lovepreet Sohal",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   }
+  ]
+ },
+ {
+  "id": "del",
+  "name": "Delhi",
+  "code": "DEL",
+  "color": "#1F2937",
+  "coach": "Rajesh Khanna",
+  "manager": "Sunil Arora",
+  "players": [
+   {
+    "jersey": "1",
+    "name": "Ishaan Kapoor",
+    "starter": true,
+    "gk": true,
+    "captain": false
+   },
+   {
+    "jersey": "3",
+    "name": "Arjun Malhotra",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "6",
+    "name": "Kabir Sethi",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "11",
+    "name": "Rohit Chawla",
+    "starter": true,
+    "gk": false,
+    "captain": true
+   },
+   {
+    "jersey": "15",
+    "name": "Aman Bhatia",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "18",
+    "name": "Vivek Taneja",
+    "starter": true,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "2",
+    "name": "Sameer Gupta",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "4",
+    "name": "Nakul Verma",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "7",
+    "name": "Ritik Saxena",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "9",
+    "name": "Dev Chopra",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "14",
+    "name": "Yuvraj Anand",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   },
+   {
+    "jersey": "22",
+    "name": "Ayaan Mehra",
+    "starter": false,
+    "gk": false,
+    "captain": false
+   }
+  ]
+ }
+]

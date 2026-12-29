@@ -1,5 +1,11 @@
 # Khelo Roll Ball — Match Centre
 
+> **This repository currently holds two apps.**
+> - The app described below, in `src/`: the first UI, with demo data.
+> - A working version in [`match-centre/`](match-centre/README.md), with its FastAPI server in [`match-centre-backend/`](match-centre-backend/README.md): login, tournaments, live scoring, clock, shot map, signed scoresheet and PDF.
+>
+> They are independent, so either can be installed and run without the other.
+
 A cross-platform Expo / React Native application for running Roll Ball matches end to end: match setup, timekeeping, live scoring, official scoresheet sign-off with PDF export, and a full-screen arena display.
 
 The app is designed as a mobile-first, responsive match operations console that also works well on tablets and the web.
