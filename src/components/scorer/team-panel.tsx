@@ -39,7 +39,7 @@ export function TeamPanel({ team, toast }: TeamPanelProps) {
           <Text className="text-[17px] font-semibold tracking-tight text-foreground">
             {team.name}
           </Text>
-          <Text className="text-[13px] text-foreground-muted">6 on court</Text>
+          <Text className="text-[13px] text-foreground-muted">{team.players.length} on court</Text>
         </View>
 
         <View className="mt-4 flex-row gap-2.5 md:gap-3">

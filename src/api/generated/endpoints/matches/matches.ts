@@ -48,7 +48,10 @@ import type {
   UndoRequest
 } from '../../models';
 
+import { apiClient } from '../../../client';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -124,23 +127,16 @@ export const getListMatchesUrl = (params?: ListMatchesParams,) => {
 /**
  * @summary List Matches
  */
-export const listMatches = async (params?: ListMatchesParams, options?: RequestInit): Promise<listMatchesResponse> => {
+export const listMatches = async (params?: ListMatchesParams, options?: Parameters<typeof apiClient>[1]): Promise<listMatchesResponse> => {
 
-  const res = await fetch(getListMatchesUrl(params),
+  return apiClient<listMatchesResponse>(getListMatchesUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listMatchesResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listMatchesResponse
-}
+);}
 
 
 
@@ -154,16 +150,16 @@ export const getListMatchesQueryKey = (params?: ListMatchesParams,) => {
     }
 
 
-export const getListMatchesQueryOptions = <TData = Awaited<ReturnType<typeof listMatches>>, TError = HTTPValidationError>(params?: ListMatchesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMatches>>, TError, TData>>, fetch?: RequestInit}
+export const getListMatchesQueryOptions = <TData = Awaited<ReturnType<typeof listMatches>>, TError = HTTPValidationError>(params?: ListMatchesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMatches>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListMatchesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMatches>>> = ({ signal }) => listMatches(params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMatches>>> = ({ signal }) => listMatches(params, { signal, ...requestOptions });
 
 
 
@@ -184,7 +180,7 @@ export function useListMatches<TData = Awaited<ReturnType<typeof listMatches>>, 
           TError,
           Awaited<ReturnType<typeof listMatches>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMatches>>, TError> }
 /** @summary List Matches */
@@ -195,17 +191,17 @@ export function useListMatches<TData = Awaited<ReturnType<typeof listMatches>>, 
           TError,
           Awaited<ReturnType<typeof listMatches>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMatches>>, TError> }
 /** @summary List Matches */
 export function useListMatches<TData = Awaited<ReturnType<typeof listMatches>>, TError = HTTPValidationError>(
- params?: ListMatchesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMatches>>, TError, TData>>, fetch?: RequestInit}
+ params?: ListMatchesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMatches>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMatches>>, TError> }
 /** @summary List Matches */
 export function useListMatches<TData = Awaited<ReturnType<typeof listMatches>>, TError = HTTPValidationError>(
- params?: ListMatchesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMatches>>, TError, TData>>, fetch?: RequestInit}
+ params?: ListMatchesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMatches>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMatches>>, TError> } {
 
@@ -251,23 +247,16 @@ export const getCreateMatchUrl = () => {
 /**
  * @summary Create Match
  */
-export const createMatch = async (matchCreate: MatchCreate, options?: RequestInit): Promise<createMatchResponse> => {
+export const createMatch = async (matchCreate: MatchCreate, options?: Parameters<typeof apiClient>[1]): Promise<createMatchResponse> => {
 
-  const res = await fetch(getCreateMatchUrl(),
+  return apiClient<createMatchResponse>(getCreateMatchUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(matchCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createMatchResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createMatchResponse
-}
+);}
 
 
 
@@ -276,15 +265,15 @@ export const createMatch = async (matchCreate: MatchCreate, options?: RequestIni
 export const getCreateMatchMutationKey = () => ['createMatch'] as const;
 
 export const getCreateMatchMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMatch>>, TError,CreateMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMatch>>, TError,CreateMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createMatch>>, TError,CreateMatchMutationVariables, TContext> => {
 
 const mutationKey = getCreateMatchMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -292,7 +281,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMatch>>, CreateMatchMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  createMatch(data,fetchOptions)
+          return  createMatch(data,requestOptions)
         }
 
 
@@ -309,7 +298,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Create Match */
 export const useCreateMatch = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMatch>>, TError,CreateMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMatch>>, TError,CreateMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createMatch>>,
         TError,
@@ -348,23 +337,16 @@ export const getGetMatchUrl = (matchId: string,) => {
 /**
  * @summary Get Match
  */
-export const getMatch = async (matchId: string, options?: RequestInit): Promise<getMatchResponse> => {
+export const getMatch = async (matchId: string, options?: Parameters<typeof apiClient>[1]): Promise<getMatchResponse> => {
 
-  const res = await fetch(getGetMatchUrl(matchId),
+  return apiClient<getMatchResponse>(getGetMatchUrl(matchId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getMatchResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getMatchResponse
-}
+);}
 
 
 
@@ -378,16 +360,16 @@ export const getGetMatchQueryKey = (matchId: string,) => {
     }
 
 
-export const getGetMatchQueryOptions = <TData = Awaited<ReturnType<typeof getMatch>>, TError = HTTPValidationError>(matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMatch>>, TError, TData>>, fetch?: RequestInit}
+export const getGetMatchQueryOptions = <TData = Awaited<ReturnType<typeof getMatch>>, TError = HTTPValidationError>(matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMatch>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetMatchQueryKey(matchId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMatch>>> = ({ signal }) => getMatch(matchId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMatch>>> = ({ signal }) => getMatch(matchId, { signal, ...requestOptions });
 
 
 
@@ -408,7 +390,7 @@ export function useGetMatch<TData = Awaited<ReturnType<typeof getMatch>>, TError
           TError,
           Awaited<ReturnType<typeof getMatch>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMatch>>, TError> }
 /** @summary Get Match */
@@ -419,17 +401,17 @@ export function useGetMatch<TData = Awaited<ReturnType<typeof getMatch>>, TError
           TError,
           Awaited<ReturnType<typeof getMatch>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMatch>>, TError> }
 /** @summary Get Match */
 export function useGetMatch<TData = Awaited<ReturnType<typeof getMatch>>, TError = HTTPValidationError>(
- matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMatch>>, TError, TData>>, fetch?: RequestInit}
+ matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMatch>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMatch>>, TError> }
 /** @summary Get Match */
 export function useGetMatch<TData = Awaited<ReturnType<typeof getMatch>>, TError = HTTPValidationError>(
- matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMatch>>, TError, TData>>, fetch?: RequestInit}
+ matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMatch>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMatch>>, TError> } {
 
@@ -476,23 +458,16 @@ export const getUpdateMatchUrl = (matchId: string,) => {
  * @summary Update Match
  */
 export const updateMatch = async (matchId: string,
-    matchUpdate: MatchUpdate, options?: RequestInit): Promise<updateMatchResponse> => {
+    matchUpdate: MatchUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updateMatchResponse> => {
 
-  const res = await fetch(getUpdateMatchUrl(matchId),
+  return apiClient<updateMatchResponse>(getUpdateMatchUrl(matchId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(matchUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateMatchResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateMatchResponse
-}
+);}
 
 
 
@@ -501,15 +476,15 @@ export const updateMatch = async (matchId: string,
 export const getUpdateMatchMutationKey = () => ['updateMatch'] as const;
 
 export const getUpdateMatchMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMatch>>, TError,UpdateMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMatch>>, TError,UpdateMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateMatch>>, TError,UpdateMatchMutationVariables, TContext> => {
 
 const mutationKey = getUpdateMatchMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -517,7 +492,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMatch>>, UpdateMatchMutationVariables> = (props) => {
           const {matchId,data} = props ?? {};
 
-          return  updateMatch(matchId,data,fetchOptions)
+          return  updateMatch(matchId,data,requestOptions)
         }
 
 
@@ -534,7 +509,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Match */
 export const useUpdateMatch = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMatch>>, TError,UpdateMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMatch>>, TError,UpdateMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateMatch>>,
         TError,
@@ -573,23 +548,16 @@ export const getDeleteMatchUrl = (matchId: string,) => {
 /**
  * @summary Delete Match
  */
-export const deleteMatch = async (matchId: string, options?: RequestInit): Promise<deleteMatchResponse> => {
+export const deleteMatch = async (matchId: string, options?: Parameters<typeof apiClient>[1]): Promise<deleteMatchResponse> => {
 
-  const res = await fetch(getDeleteMatchUrl(matchId),
+  return apiClient<deleteMatchResponse>(getDeleteMatchUrl(matchId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deleteMatchResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as deleteMatchResponse
-}
+);}
 
 
 
@@ -598,15 +566,15 @@ export const deleteMatch = async (matchId: string, options?: RequestInit): Promi
 export const getDeleteMatchMutationKey = () => ['deleteMatch'] as const;
 
 export const getDeleteMatchMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMatch>>, TError,DeleteMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMatch>>, TError,DeleteMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteMatch>>, TError,DeleteMatchMutationVariables, TContext> => {
 
 const mutationKey = getDeleteMatchMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -614,7 +582,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMatch>>, DeleteMatchMutationVariables> = (props) => {
           const {matchId} = props ?? {};
 
-          return  deleteMatch(matchId,fetchOptions)
+          return  deleteMatch(matchId,requestOptions)
         }
 
 
@@ -631,7 +599,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Delete Match */
 export const useDeleteMatch = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMatch>>, TError,DeleteMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMatch>>, TError,DeleteMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteMatch>>,
         TError,
@@ -671,23 +639,16 @@ export const getSetupMatchUrl = (matchId: string,) => {
  * @summary Setup Match
  */
 export const setupMatch = async (matchId: string,
-    matchSetupRequest: MatchSetupRequest, options?: RequestInit): Promise<setupMatchResponse> => {
+    matchSetupRequest: MatchSetupRequest, options?: Parameters<typeof apiClient>[1]): Promise<setupMatchResponse> => {
 
-  const res = await fetch(getSetupMatchUrl(matchId),
+  return apiClient<setupMatchResponse>(getSetupMatchUrl(matchId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(matchSetupRequest)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: setupMatchResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as setupMatchResponse
-}
+);}
 
 
 
@@ -696,15 +657,15 @@ export const setupMatch = async (matchId: string,
 export const getSetupMatchMutationKey = () => ['setupMatch'] as const;
 
 export const getSetupMatchMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupMatch>>, TError,SetupMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupMatch>>, TError,SetupMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setupMatch>>, TError,SetupMatchMutationVariables, TContext> => {
 
 const mutationKey = getSetupMatchMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -712,7 +673,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupMatch>>, SetupMatchMutationVariables> = (props) => {
           const {matchId,data} = props ?? {};
 
-          return  setupMatch(matchId,data,fetchOptions)
+          return  setupMatch(matchId,data,requestOptions)
         }
 
 
@@ -729,7 +690,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Setup Match */
 export const useSetupMatch = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupMatch>>, TError,SetupMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupMatch>>, TError,SetupMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setupMatch>>,
         TError,
@@ -768,23 +729,16 @@ export const getGetRulesUrl = (matchId: string,) => {
 /**
  * @summary Get Rules
  */
-export const getRules = async (matchId: string, options?: RequestInit): Promise<getRulesResponse> => {
+export const getRules = async (matchId: string, options?: Parameters<typeof apiClient>[1]): Promise<getRulesResponse> => {
 
-  const res = await fetch(getGetRulesUrl(matchId),
+  return apiClient<getRulesResponse>(getGetRulesUrl(matchId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getRulesResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getRulesResponse
-}
+);}
 
 
 
@@ -798,16 +752,16 @@ export const getGetRulesQueryKey = (matchId: string,) => {
     }
 
 
-export const getGetRulesQueryOptions = <TData = Awaited<ReturnType<typeof getRules>>, TError = HTTPValidationError>(matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRules>>, TError, TData>>, fetch?: RequestInit}
+export const getGetRulesQueryOptions = <TData = Awaited<ReturnType<typeof getRules>>, TError = HTTPValidationError>(matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRules>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetRulesQueryKey(matchId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRules>>> = ({ signal }) => getRules(matchId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRules>>> = ({ signal }) => getRules(matchId, { signal, ...requestOptions });
 
 
 
@@ -828,7 +782,7 @@ export function useGetRules<TData = Awaited<ReturnType<typeof getRules>>, TError
           TError,
           Awaited<ReturnType<typeof getRules>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRules>>, TError> }
 /** @summary Get Rules */
@@ -839,17 +793,17 @@ export function useGetRules<TData = Awaited<ReturnType<typeof getRules>>, TError
           TError,
           Awaited<ReturnType<typeof getRules>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRules>>, TError> }
 /** @summary Get Rules */
 export function useGetRules<TData = Awaited<ReturnType<typeof getRules>>, TError = HTTPValidationError>(
- matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRules>>, TError, TData>>, fetch?: RequestInit}
+ matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRules>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRules>>, TError> }
 /** @summary Get Rules */
 export function useGetRules<TData = Awaited<ReturnType<typeof getRules>>, TError = HTTPValidationError>(
- matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRules>>, TError, TData>>, fetch?: RequestInit}
+ matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRules>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRules>>, TError> } {
 
@@ -896,23 +850,16 @@ export const getUpdateRulesUrl = (matchId: string,) => {
  * @summary Update Rules
  */
 export const updateRules = async (matchId: string,
-    matchRuleUpdate: MatchRuleUpdate, options?: RequestInit): Promise<updateRulesResponse> => {
+    matchRuleUpdate: MatchRuleUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updateRulesResponse> => {
 
-  const res = await fetch(getUpdateRulesUrl(matchId),
+  return apiClient<updateRulesResponse>(getUpdateRulesUrl(matchId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(matchRuleUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateRulesResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateRulesResponse
-}
+);}
 
 
 
@@ -921,15 +868,15 @@ export const updateRules = async (matchId: string,
 export const getUpdateRulesMutationKey = () => ['updateRules'] as const;
 
 export const getUpdateRulesMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRules>>, TError,UpdateRulesMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRules>>, TError,UpdateRulesMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateRules>>, TError,UpdateRulesMutationVariables, TContext> => {
 
 const mutationKey = getUpdateRulesMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -937,7 +884,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRules>>, UpdateRulesMutationVariables> = (props) => {
           const {matchId,data} = props ?? {};
 
-          return  updateRules(matchId,data,fetchOptions)
+          return  updateRules(matchId,data,requestOptions)
         }
 
 
@@ -954,7 +901,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Rules */
 export const useUpdateRules = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRules>>, TError,UpdateRulesMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRules>>, TError,UpdateRulesMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateRules>>,
         TError,
@@ -996,23 +943,16 @@ export const getUpdateParticipantUrl = (matchId: string,
  */
 export const updateParticipant = async (matchId: string,
     participantId: string,
-    participantUpdate: ParticipantUpdate, options?: RequestInit): Promise<updateParticipantResponse> => {
+    participantUpdate: ParticipantUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updateParticipantResponse> => {
 
-  const res = await fetch(getUpdateParticipantUrl(matchId,participantId),
+  return apiClient<updateParticipantResponse>(getUpdateParticipantUrl(matchId,participantId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(participantUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateParticipantResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateParticipantResponse
-}
+);}
 
 
 
@@ -1021,15 +961,15 @@ export const updateParticipant = async (matchId: string,
 export const getUpdateParticipantMutationKey = () => ['updateParticipant'] as const;
 
 export const getUpdateParticipantMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateParticipant>>, TError,UpdateParticipantMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateParticipant>>, TError,UpdateParticipantMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateParticipant>>, TError,UpdateParticipantMutationVariables, TContext> => {
 
 const mutationKey = getUpdateParticipantMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1037,7 +977,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateParticipant>>, UpdateParticipantMutationVariables> = (props) => {
           const {matchId,participantId,data} = props ?? {};
 
-          return  updateParticipant(matchId,participantId,data,fetchOptions)
+          return  updateParticipant(matchId,participantId,data,requestOptions)
         }
 
 
@@ -1054,7 +994,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Participant */
 export const useUpdateParticipant = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateParticipant>>, TError,UpdateParticipantMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateParticipant>>, TError,UpdateParticipantMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateParticipant>>,
         TError,
@@ -1096,23 +1036,16 @@ export const getBulkSetPlayersUrl = (matchId: string,
  */
 export const bulkSetPlayers = async (matchId: string,
     participantId: string,
-    matchPlayerBulk: MatchPlayerBulk, options?: RequestInit): Promise<bulkSetPlayersResponse> => {
+    matchPlayerBulk: MatchPlayerBulk, options?: Parameters<typeof apiClient>[1]): Promise<bulkSetPlayersResponse> => {
 
-  const res = await fetch(getBulkSetPlayersUrl(matchId,participantId),
+  return apiClient<bulkSetPlayersResponse>(getBulkSetPlayersUrl(matchId,participantId),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(matchPlayerBulk)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: bulkSetPlayersResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as bulkSetPlayersResponse
-}
+);}
 
 
 
@@ -1121,15 +1054,15 @@ export const bulkSetPlayers = async (matchId: string,
 export const getBulkSetPlayersMutationKey = () => ['bulkSetPlayers'] as const;
 
 export const getBulkSetPlayersMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bulkSetPlayers>>, TError,BulkSetPlayersMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bulkSetPlayers>>, TError,BulkSetPlayersMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof bulkSetPlayers>>, TError,BulkSetPlayersMutationVariables, TContext> => {
 
 const mutationKey = getBulkSetPlayersMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1137,7 +1070,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof bulkSetPlayers>>, BulkSetPlayersMutationVariables> = (props) => {
           const {matchId,participantId,data} = props ?? {};
 
-          return  bulkSetPlayers(matchId,participantId,data,fetchOptions)
+          return  bulkSetPlayers(matchId,participantId,data,requestOptions)
         }
 
 
@@ -1154,7 +1087,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Bulk Set Players */
 export const useBulkSetPlayers = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bulkSetPlayers>>, TError,BulkSetPlayersMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bulkSetPlayers>>, TError,BulkSetPlayersMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof bulkSetPlayers>>,
         TError,
@@ -1196,23 +1129,16 @@ export const getAddPlayerUrl = (matchId: string,
  */
 export const addPlayer = async (matchId: string,
     participantId: string,
-    matchPlayerCreate: MatchPlayerCreate, options?: RequestInit): Promise<addPlayerResponse> => {
+    matchPlayerCreate: MatchPlayerCreate, options?: Parameters<typeof apiClient>[1]): Promise<addPlayerResponse> => {
 
-  const res = await fetch(getAddPlayerUrl(matchId,participantId),
+  return apiClient<addPlayerResponse>(getAddPlayerUrl(matchId,participantId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(matchPlayerCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: addPlayerResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as addPlayerResponse
-}
+);}
 
 
 
@@ -1221,15 +1147,15 @@ export const addPlayer = async (matchId: string,
 export const getAddPlayerMutationKey = () => ['addPlayer'] as const;
 
 export const getAddPlayerMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addPlayer>>, TError,AddPlayerMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addPlayer>>, TError,AddPlayerMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof addPlayer>>, TError,AddPlayerMutationVariables, TContext> => {
 
 const mutationKey = getAddPlayerMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1237,7 +1163,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof addPlayer>>, AddPlayerMutationVariables> = (props) => {
           const {matchId,participantId,data} = props ?? {};
 
-          return  addPlayer(matchId,participantId,data,fetchOptions)
+          return  addPlayer(matchId,participantId,data,requestOptions)
         }
 
 
@@ -1254,7 +1180,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Add Player */
 export const useAddPlayer = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addPlayer>>, TError,AddPlayerMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addPlayer>>, TError,AddPlayerMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof addPlayer>>,
         TError,
@@ -1296,23 +1222,16 @@ export const getUpdateMatchPlayerUrl = (matchId: string,
  */
 export const updateMatchPlayer = async (matchId: string,
     matchPlayerId: string,
-    matchPlayerUpdate: MatchPlayerUpdate, options?: RequestInit): Promise<updateMatchPlayerResponse> => {
+    matchPlayerUpdate: MatchPlayerUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updateMatchPlayerResponse> => {
 
-  const res = await fetch(getUpdateMatchPlayerUrl(matchId,matchPlayerId),
+  return apiClient<updateMatchPlayerResponse>(getUpdateMatchPlayerUrl(matchId,matchPlayerId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(matchPlayerUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateMatchPlayerResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateMatchPlayerResponse
-}
+);}
 
 
 
@@ -1321,15 +1240,15 @@ export const updateMatchPlayer = async (matchId: string,
 export const getUpdateMatchPlayerMutationKey = () => ['updateMatchPlayer'] as const;
 
 export const getUpdateMatchPlayerMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMatchPlayer>>, TError,UpdateMatchPlayerMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMatchPlayer>>, TError,UpdateMatchPlayerMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateMatchPlayer>>, TError,UpdateMatchPlayerMutationVariables, TContext> => {
 
 const mutationKey = getUpdateMatchPlayerMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1337,7 +1256,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMatchPlayer>>, UpdateMatchPlayerMutationVariables> = (props) => {
           const {matchId,matchPlayerId,data} = props ?? {};
 
-          return  updateMatchPlayer(matchId,matchPlayerId,data,fetchOptions)
+          return  updateMatchPlayer(matchId,matchPlayerId,data,requestOptions)
         }
 
 
@@ -1354,7 +1273,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Match Player */
 export const useUpdateMatchPlayer = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMatchPlayer>>, TError,UpdateMatchPlayerMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMatchPlayer>>, TError,UpdateMatchPlayerMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateMatchPlayer>>,
         TError,
@@ -1395,23 +1314,16 @@ export const getDeleteMatchPlayerUrl = (matchId: string,
  * @summary Delete Match Player
  */
 export const deleteMatchPlayer = async (matchId: string,
-    matchPlayerId: string, options?: RequestInit): Promise<deleteMatchPlayerResponse> => {
+    matchPlayerId: string, options?: Parameters<typeof apiClient>[1]): Promise<deleteMatchPlayerResponse> => {
 
-  const res = await fetch(getDeleteMatchPlayerUrl(matchId,matchPlayerId),
+  return apiClient<deleteMatchPlayerResponse>(getDeleteMatchPlayerUrl(matchId,matchPlayerId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deleteMatchPlayerResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as deleteMatchPlayerResponse
-}
+);}
 
 
 
@@ -1420,15 +1332,15 @@ export const deleteMatchPlayer = async (matchId: string,
 export const getDeleteMatchPlayerMutationKey = () => ['deleteMatchPlayer'] as const;
 
 export const getDeleteMatchPlayerMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMatchPlayer>>, TError,DeleteMatchPlayerMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMatchPlayer>>, TError,DeleteMatchPlayerMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteMatchPlayer>>, TError,DeleteMatchPlayerMutationVariables, TContext> => {
 
 const mutationKey = getDeleteMatchPlayerMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1436,7 +1348,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMatchPlayer>>, DeleteMatchPlayerMutationVariables> = (props) => {
           const {matchId,matchPlayerId} = props ?? {};
 
-          return  deleteMatchPlayer(matchId,matchPlayerId,fetchOptions)
+          return  deleteMatchPlayer(matchId,matchPlayerId,requestOptions)
         }
 
 
@@ -1453,7 +1365,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Delete Match Player */
 export const useDeleteMatchPlayer = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMatchPlayer>>, TError,DeleteMatchPlayerMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMatchPlayer>>, TError,DeleteMatchPlayerMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteMatchPlayer>>,
         TError,
@@ -1495,23 +1407,16 @@ export const getAddTeamOfficialUrl = (matchId: string,
  */
 export const addTeamOfficial = async (matchId: string,
     participantId: string,
-    teamOfficialCreate: TeamOfficialCreate, options?: RequestInit): Promise<addTeamOfficialResponse> => {
+    teamOfficialCreate: TeamOfficialCreate, options?: Parameters<typeof apiClient>[1]): Promise<addTeamOfficialResponse> => {
 
-  const res = await fetch(getAddTeamOfficialUrl(matchId,participantId),
+  return apiClient<addTeamOfficialResponse>(getAddTeamOfficialUrl(matchId,participantId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(teamOfficialCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: addTeamOfficialResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as addTeamOfficialResponse
-}
+);}
 
 
 
@@ -1520,15 +1425,15 @@ export const addTeamOfficial = async (matchId: string,
 export const getAddTeamOfficialMutationKey = () => ['addTeamOfficial'] as const;
 
 export const getAddTeamOfficialMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addTeamOfficial>>, TError,AddTeamOfficialMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addTeamOfficial>>, TError,AddTeamOfficialMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof addTeamOfficial>>, TError,AddTeamOfficialMutationVariables, TContext> => {
 
 const mutationKey = getAddTeamOfficialMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1536,7 +1441,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof addTeamOfficial>>, AddTeamOfficialMutationVariables> = (props) => {
           const {matchId,participantId,data} = props ?? {};
 
-          return  addTeamOfficial(matchId,participantId,data,fetchOptions)
+          return  addTeamOfficial(matchId,participantId,data,requestOptions)
         }
 
 
@@ -1553,7 +1458,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Add Team Official */
 export const useAddTeamOfficial = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addTeamOfficial>>, TError,AddTeamOfficialMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addTeamOfficial>>, TError,AddTeamOfficialMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof addTeamOfficial>>,
         TError,
@@ -1596,23 +1501,16 @@ export const getDeleteTeamOfficialUrl = (matchId: string,
  */
 export const deleteTeamOfficial = async (matchId: string,
     participantId: string,
-    officialId: string, options?: RequestInit): Promise<deleteTeamOfficialResponse> => {
+    officialId: string, options?: Parameters<typeof apiClient>[1]): Promise<deleteTeamOfficialResponse> => {
 
-  const res = await fetch(getDeleteTeamOfficialUrl(matchId,participantId,officialId),
+  return apiClient<deleteTeamOfficialResponse>(getDeleteTeamOfficialUrl(matchId,participantId,officialId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deleteTeamOfficialResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as deleteTeamOfficialResponse
-}
+);}
 
 
 
@@ -1621,15 +1519,15 @@ export const deleteTeamOfficial = async (matchId: string,
 export const getDeleteTeamOfficialMutationKey = () => ['deleteTeamOfficial'] as const;
 
 export const getDeleteTeamOfficialMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTeamOfficial>>, TError,DeleteTeamOfficialMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTeamOfficial>>, TError,DeleteTeamOfficialMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteTeamOfficial>>, TError,DeleteTeamOfficialMutationVariables, TContext> => {
 
 const mutationKey = getDeleteTeamOfficialMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1637,7 +1535,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTeamOfficial>>, DeleteTeamOfficialMutationVariables> = (props) => {
           const {matchId,participantId,officialId} = props ?? {};
 
-          return  deleteTeamOfficial(matchId,participantId,officialId,fetchOptions)
+          return  deleteTeamOfficial(matchId,participantId,officialId,requestOptions)
         }
 
 
@@ -1654,7 +1552,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Delete Team Official */
 export const useDeleteTeamOfficial = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTeamOfficial>>, TError,DeleteTeamOfficialMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTeamOfficial>>, TError,DeleteTeamOfficialMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteTeamOfficial>>,
         TError,
@@ -1693,23 +1591,16 @@ export const getListOfficialsUrl = (matchId: string,) => {
 /**
  * @summary List Officials
  */
-export const listOfficials = async (matchId: string, options?: RequestInit): Promise<listOfficialsResponse> => {
+export const listOfficials = async (matchId: string, options?: Parameters<typeof apiClient>[1]): Promise<listOfficialsResponse> => {
 
-  const res = await fetch(getListOfficialsUrl(matchId),
+  return apiClient<listOfficialsResponse>(getListOfficialsUrl(matchId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listOfficialsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listOfficialsResponse
-}
+);}
 
 
 
@@ -1723,16 +1614,16 @@ export const getListOfficialsQueryKey = (matchId: string,) => {
     }
 
 
-export const getListOfficialsQueryOptions = <TData = Awaited<ReturnType<typeof listOfficials>>, TError = HTTPValidationError>(matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficials>>, TError, TData>>, fetch?: RequestInit}
+export const getListOfficialsQueryOptions = <TData = Awaited<ReturnType<typeof listOfficials>>, TError = HTTPValidationError>(matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficials>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListOfficialsQueryKey(matchId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOfficials>>> = ({ signal }) => listOfficials(matchId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOfficials>>> = ({ signal }) => listOfficials(matchId, { signal, ...requestOptions });
 
 
 
@@ -1753,7 +1644,7 @@ export function useListOfficials<TData = Awaited<ReturnType<typeof listOfficials
           TError,
           Awaited<ReturnType<typeof listOfficials>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOfficials>>, TError> }
 /** @summary List Officials */
@@ -1764,17 +1655,17 @@ export function useListOfficials<TData = Awaited<ReturnType<typeof listOfficials
           TError,
           Awaited<ReturnType<typeof listOfficials>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOfficials>>, TError> }
 /** @summary List Officials */
 export function useListOfficials<TData = Awaited<ReturnType<typeof listOfficials>>, TError = HTTPValidationError>(
- matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficials>>, TError, TData>>, fetch?: RequestInit}
+ matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficials>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOfficials>>, TError> }
 /** @summary List Officials */
 export function useListOfficials<TData = Awaited<ReturnType<typeof listOfficials>>, TError = HTTPValidationError>(
- matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficials>>, TError, TData>>, fetch?: RequestInit}
+ matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficials>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOfficials>>, TError> } {
 
@@ -1821,23 +1712,16 @@ export const getAddOfficialUrl = (matchId: string,) => {
  * @summary Add Official
  */
 export const addOfficial = async (matchId: string,
-    matchOfficialCreate: MatchOfficialCreate, options?: RequestInit): Promise<addOfficialResponse> => {
+    matchOfficialCreate: MatchOfficialCreate, options?: Parameters<typeof apiClient>[1]): Promise<addOfficialResponse> => {
 
-  const res = await fetch(getAddOfficialUrl(matchId),
+  return apiClient<addOfficialResponse>(getAddOfficialUrl(matchId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(matchOfficialCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: addOfficialResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as addOfficialResponse
-}
+);}
 
 
 
@@ -1846,15 +1730,15 @@ export const addOfficial = async (matchId: string,
 export const getAddOfficialMutationKey = () => ['addOfficial'] as const;
 
 export const getAddOfficialMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addOfficial>>, TError,AddOfficialMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addOfficial>>, TError,AddOfficialMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof addOfficial>>, TError,AddOfficialMutationVariables, TContext> => {
 
 const mutationKey = getAddOfficialMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1862,7 +1746,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof addOfficial>>, AddOfficialMutationVariables> = (props) => {
           const {matchId,data} = props ?? {};
 
-          return  addOfficial(matchId,data,fetchOptions)
+          return  addOfficial(matchId,data,requestOptions)
         }
 
 
@@ -1879,7 +1763,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Add Official */
 export const useAddOfficial = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addOfficial>>, TError,AddOfficialMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addOfficial>>, TError,AddOfficialMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof addOfficial>>,
         TError,
@@ -1921,23 +1805,16 @@ export const getUpdateOfficialUrl = (matchId: string,
  */
 export const updateOfficial = async (matchId: string,
     officialId: string,
-    matchOfficialUpdate: MatchOfficialUpdate, options?: RequestInit): Promise<updateOfficialResponse> => {
+    matchOfficialUpdate: MatchOfficialUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updateOfficialResponse> => {
 
-  const res = await fetch(getUpdateOfficialUrl(matchId,officialId),
+  return apiClient<updateOfficialResponse>(getUpdateOfficialUrl(matchId,officialId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(matchOfficialUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateOfficialResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateOfficialResponse
-}
+);}
 
 
 
@@ -1946,15 +1823,15 @@ export const updateOfficial = async (matchId: string,
 export const getUpdateOfficialMutationKey = () => ['updateOfficial'] as const;
 
 export const getUpdateOfficialMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOfficial>>, TError,UpdateOfficialMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOfficial>>, TError,UpdateOfficialMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateOfficial>>, TError,UpdateOfficialMutationVariables, TContext> => {
 
 const mutationKey = getUpdateOfficialMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1962,7 +1839,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateOfficial>>, UpdateOfficialMutationVariables> = (props) => {
           const {matchId,officialId,data} = props ?? {};
 
-          return  updateOfficial(matchId,officialId,data,fetchOptions)
+          return  updateOfficial(matchId,officialId,data,requestOptions)
         }
 
 
@@ -1979,7 +1856,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Official */
 export const useUpdateOfficial = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOfficial>>, TError,UpdateOfficialMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOfficial>>, TError,UpdateOfficialMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateOfficial>>,
         TError,
@@ -2020,23 +1897,16 @@ export const getDeleteOfficialUrl = (matchId: string,
  * @summary Delete Official
  */
 export const deleteOfficial = async (matchId: string,
-    officialId: string, options?: RequestInit): Promise<deleteOfficialResponse> => {
+    officialId: string, options?: Parameters<typeof apiClient>[1]): Promise<deleteOfficialResponse> => {
 
-  const res = await fetch(getDeleteOfficialUrl(matchId,officialId),
+  return apiClient<deleteOfficialResponse>(getDeleteOfficialUrl(matchId,officialId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deleteOfficialResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as deleteOfficialResponse
-}
+);}
 
 
 
@@ -2045,15 +1915,15 @@ export const deleteOfficial = async (matchId: string,
 export const getDeleteOfficialMutationKey = () => ['deleteOfficial'] as const;
 
 export const getDeleteOfficialMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOfficial>>, TError,DeleteOfficialMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOfficial>>, TError,DeleteOfficialMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteOfficial>>, TError,DeleteOfficialMutationVariables, TContext> => {
 
 const mutationKey = getDeleteOfficialMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -2061,7 +1931,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteOfficial>>, DeleteOfficialMutationVariables> = (props) => {
           const {matchId,officialId} = props ?? {};
 
-          return  deleteOfficial(matchId,officialId,fetchOptions)
+          return  deleteOfficial(matchId,officialId,requestOptions)
         }
 
 
@@ -2078,7 +1948,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Delete Official */
 export const useDeleteOfficial = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOfficial>>, TError,DeleteOfficialMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOfficial>>, TError,DeleteOfficialMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteOfficial>>,
         TError,
@@ -2117,23 +1987,16 @@ export const getStartMatchUrl = (matchId: string,) => {
 /**
  * @summary Start Match
  */
-export const startMatch = async (matchId: string, options?: RequestInit): Promise<startMatchResponse> => {
+export const startMatch = async (matchId: string, options?: Parameters<typeof apiClient>[1]): Promise<startMatchResponse> => {
 
-  const res = await fetch(getStartMatchUrl(matchId),
+  return apiClient<startMatchResponse>(getStartMatchUrl(matchId),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: startMatchResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as startMatchResponse
-}
+);}
 
 
 
@@ -2142,15 +2005,15 @@ export const startMatch = async (matchId: string, options?: RequestInit): Promis
 export const getStartMatchMutationKey = () => ['startMatch'] as const;
 
 export const getStartMatchMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startMatch>>, TError,StartMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startMatch>>, TError,StartMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof startMatch>>, TError,StartMatchMutationVariables, TContext> => {
 
 const mutationKey = getStartMatchMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -2158,7 +2021,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof startMatch>>, StartMatchMutationVariables> = (props) => {
           const {matchId} = props ?? {};
 
-          return  startMatch(matchId,fetchOptions)
+          return  startMatch(matchId,requestOptions)
         }
 
 
@@ -2175,7 +2038,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Start Match */
 export const useStartMatch = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startMatch>>, TError,StartMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startMatch>>, TError,StartMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof startMatch>>,
         TError,
@@ -2214,23 +2077,16 @@ export const getPauseMatchUrl = (matchId: string,) => {
 /**
  * @summary Pause Match
  */
-export const pauseMatch = async (matchId: string, options?: RequestInit): Promise<pauseMatchResponse> => {
+export const pauseMatch = async (matchId: string, options?: Parameters<typeof apiClient>[1]): Promise<pauseMatchResponse> => {
 
-  const res = await fetch(getPauseMatchUrl(matchId),
+  return apiClient<pauseMatchResponse>(getPauseMatchUrl(matchId),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: pauseMatchResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as pauseMatchResponse
-}
+);}
 
 
 
@@ -2239,15 +2095,15 @@ export const pauseMatch = async (matchId: string, options?: RequestInit): Promis
 export const getPauseMatchMutationKey = () => ['pauseMatch'] as const;
 
 export const getPauseMatchMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseMatch>>, TError,PauseMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseMatch>>, TError,PauseMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof pauseMatch>>, TError,PauseMatchMutationVariables, TContext> => {
 
 const mutationKey = getPauseMatchMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -2255,7 +2111,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof pauseMatch>>, PauseMatchMutationVariables> = (props) => {
           const {matchId} = props ?? {};
 
-          return  pauseMatch(matchId,fetchOptions)
+          return  pauseMatch(matchId,requestOptions)
         }
 
 
@@ -2272,7 +2128,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Pause Match */
 export const usePauseMatch = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseMatch>>, TError,PauseMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseMatch>>, TError,PauseMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof pauseMatch>>,
         TError,
@@ -2311,23 +2167,16 @@ export const getResumeMatchUrl = (matchId: string,) => {
 /**
  * @summary Resume Match
  */
-export const resumeMatch = async (matchId: string, options?: RequestInit): Promise<resumeMatchResponse> => {
+export const resumeMatch = async (matchId: string, options?: Parameters<typeof apiClient>[1]): Promise<resumeMatchResponse> => {
 
-  const res = await fetch(getResumeMatchUrl(matchId),
+  return apiClient<resumeMatchResponse>(getResumeMatchUrl(matchId),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: resumeMatchResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as resumeMatchResponse
-}
+);}
 
 
 
@@ -2336,15 +2185,15 @@ export const resumeMatch = async (matchId: string, options?: RequestInit): Promi
 export const getResumeMatchMutationKey = () => ['resumeMatch'] as const;
 
 export const getResumeMatchMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeMatch>>, TError,ResumeMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeMatch>>, TError,ResumeMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof resumeMatch>>, TError,ResumeMatchMutationVariables, TContext> => {
 
 const mutationKey = getResumeMatchMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -2352,7 +2201,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof resumeMatch>>, ResumeMatchMutationVariables> = (props) => {
           const {matchId} = props ?? {};
 
-          return  resumeMatch(matchId,fetchOptions)
+          return  resumeMatch(matchId,requestOptions)
         }
 
 
@@ -2369,7 +2218,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Resume Match */
 export const useResumeMatch = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeMatch>>, TError,ResumeMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeMatch>>, TError,ResumeMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof resumeMatch>>,
         TError,
@@ -2408,23 +2257,16 @@ export const getAdvancePeriodUrl = (matchId: string,) => {
 /**
  * @summary Advance Period
  */
-export const advancePeriod = async (matchId: string, options?: RequestInit): Promise<advancePeriodResponse> => {
+export const advancePeriod = async (matchId: string, options?: Parameters<typeof apiClient>[1]): Promise<advancePeriodResponse> => {
 
-  const res = await fetch(getAdvancePeriodUrl(matchId),
+  return apiClient<advancePeriodResponse>(getAdvancePeriodUrl(matchId),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: advancePeriodResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as advancePeriodResponse
-}
+);}
 
 
 
@@ -2433,15 +2275,15 @@ export const advancePeriod = async (matchId: string, options?: RequestInit): Pro
 export const getAdvancePeriodMutationKey = () => ['advancePeriod'] as const;
 
 export const getAdvancePeriodMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advancePeriod>>, TError,AdvancePeriodMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advancePeriod>>, TError,AdvancePeriodMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof advancePeriod>>, TError,AdvancePeriodMutationVariables, TContext> => {
 
 const mutationKey = getAdvancePeriodMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -2449,7 +2291,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof advancePeriod>>, AdvancePeriodMutationVariables> = (props) => {
           const {matchId} = props ?? {};
 
-          return  advancePeriod(matchId,fetchOptions)
+          return  advancePeriod(matchId,requestOptions)
         }
 
 
@@ -2466,7 +2308,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Advance Period */
 export const useAdvancePeriod = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advancePeriod>>, TError,AdvancePeriodMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advancePeriod>>, TError,AdvancePeriodMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof advancePeriod>>,
         TError,
@@ -2505,23 +2347,16 @@ export const getCompleteMatchUrl = (matchId: string,) => {
 /**
  * @summary Complete Match
  */
-export const completeMatch = async (matchId: string, options?: RequestInit): Promise<completeMatchResponse> => {
+export const completeMatch = async (matchId: string, options?: Parameters<typeof apiClient>[1]): Promise<completeMatchResponse> => {
 
-  const res = await fetch(getCompleteMatchUrl(matchId),
+  return apiClient<completeMatchResponse>(getCompleteMatchUrl(matchId),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: completeMatchResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as completeMatchResponse
-}
+);}
 
 
 
@@ -2530,15 +2365,15 @@ export const completeMatch = async (matchId: string, options?: RequestInit): Pro
 export const getCompleteMatchMutationKey = () => ['completeMatch'] as const;
 
 export const getCompleteMatchMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeMatch>>, TError,CompleteMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeMatch>>, TError,CompleteMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof completeMatch>>, TError,CompleteMatchMutationVariables, TContext> => {
 
 const mutationKey = getCompleteMatchMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -2546,7 +2381,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeMatch>>, CompleteMatchMutationVariables> = (props) => {
           const {matchId} = props ?? {};
 
-          return  completeMatch(matchId,fetchOptions)
+          return  completeMatch(matchId,requestOptions)
         }
 
 
@@ -2563,7 +2398,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Complete Match */
 export const useCompleteMatch = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeMatch>>, TError,CompleteMatchMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeMatch>>, TError,CompleteMatchMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof completeMatch>>,
         TError,
@@ -2603,23 +2438,16 @@ export const getUpdateLiveStateUrl = (matchId: string,) => {
  * @summary Update Live State
  */
 export const updateLiveState = async (matchId: string,
-    liveStateUpdate: LiveStateUpdate, options?: RequestInit): Promise<updateLiveStateResponse> => {
+    liveStateUpdate: LiveStateUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updateLiveStateResponse> => {
 
-  const res = await fetch(getUpdateLiveStateUrl(matchId),
+  return apiClient<updateLiveStateResponse>(getUpdateLiveStateUrl(matchId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(liveStateUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateLiveStateResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateLiveStateResponse
-}
+);}
 
 
 
@@ -2628,15 +2456,15 @@ export const updateLiveState = async (matchId: string,
 export const getUpdateLiveStateMutationKey = () => ['updateLiveState'] as const;
 
 export const getUpdateLiveStateMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLiveState>>, TError,UpdateLiveStateMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLiveState>>, TError,UpdateLiveStateMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateLiveState>>, TError,UpdateLiveStateMutationVariables, TContext> => {
 
 const mutationKey = getUpdateLiveStateMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -2644,7 +2472,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateLiveState>>, UpdateLiveStateMutationVariables> = (props) => {
           const {matchId,data} = props ?? {};
 
-          return  updateLiveState(matchId,data,fetchOptions)
+          return  updateLiveState(matchId,data,requestOptions)
         }
 
 
@@ -2661,7 +2489,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Live State */
 export const useUpdateLiveState = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLiveState>>, TError,UpdateLiveStateMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLiveState>>, TError,UpdateLiveStateMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateLiveState>>,
         TError,
@@ -2709,23 +2537,16 @@ export const getListEventsUrl = (matchId: string,
  * @summary List Events
  */
 export const listEvents = async (matchId: string,
-    params?: ListEventsParams, options?: RequestInit): Promise<listEventsResponse> => {
+    params?: ListEventsParams, options?: Parameters<typeof apiClient>[1]): Promise<listEventsResponse> => {
 
-  const res = await fetch(getListEventsUrl(matchId,params),
+  return apiClient<listEventsResponse>(getListEventsUrl(matchId,params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listEventsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listEventsResponse
-}
+);}
 
 
 
@@ -2741,16 +2562,16 @@ export const getListEventsQueryKey = (matchId: string,
 
 
 export const getListEventsQueryOptions = <TData = Awaited<ReturnType<typeof listEvents>>, TError = HTTPValidationError>(matchId: string,
-    params?: ListEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListEventsQueryKey(matchId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEvents>>> = ({ signal }) => listEvents(matchId,params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEvents>>> = ({ signal }) => listEvents(matchId,params, { signal, ...requestOptions });
 
 
 
@@ -2772,7 +2593,7 @@ export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TE
           TError,
           Awaited<ReturnType<typeof listEvents>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> }
 /** @summary List Events */
@@ -2784,19 +2605,19 @@ export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TE
           TError,
           Awaited<ReturnType<typeof listEvents>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> }
 /** @summary List Events */
 export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TError = HTTPValidationError>(
  matchId: string,
-    params?: ListEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> }
 /** @summary List Events */
 export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TError = HTTPValidationError>(
  matchId: string,
-    params?: ListEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> } {
 
@@ -2843,23 +2664,16 @@ export const getCreateEventUrl = (matchId: string,) => {
  * @summary Create Event
  */
 export const createEvent = async (matchId: string,
-    matchEventCreate: MatchEventCreate, options?: RequestInit): Promise<createEventResponse> => {
+    matchEventCreate: MatchEventCreate, options?: Parameters<typeof apiClient>[1]): Promise<createEventResponse> => {
 
-  const res = await fetch(getCreateEventUrl(matchId),
+  return apiClient<createEventResponse>(getCreateEventUrl(matchId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(matchEventCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createEventResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createEventResponse
-}
+);}
 
 
 
@@ -2868,15 +2682,15 @@ export const createEvent = async (matchId: string,
 export const getCreateEventMutationKey = () => ['createEvent'] as const;
 
 export const getCreateEventMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEvent>>, TError,CreateEventMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEvent>>, TError,CreateEventMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createEvent>>, TError,CreateEventMutationVariables, TContext> => {
 
 const mutationKey = getCreateEventMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -2884,7 +2698,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createEvent>>, CreateEventMutationVariables> = (props) => {
           const {matchId,data} = props ?? {};
 
-          return  createEvent(matchId,data,fetchOptions)
+          return  createEvent(matchId,data,requestOptions)
         }
 
 
@@ -2901,7 +2715,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Create Event */
 export const useCreateEvent = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEvent>>, TError,CreateEventMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEvent>>, TError,CreateEventMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createEvent>>,
         TError,
@@ -2941,23 +2755,16 @@ export const getUndoEventUrl = (matchId: string,) => {
  * @summary Undo Event
  */
 export const undoEvent = async (matchId: string,
-    undoRequest: UndoRequest, options?: RequestInit): Promise<undoEventResponse> => {
+    undoRequest: UndoRequest, options?: Parameters<typeof apiClient>[1]): Promise<undoEventResponse> => {
 
-  const res = await fetch(getUndoEventUrl(matchId),
+  return apiClient<undoEventResponse>(getUndoEventUrl(matchId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(undoRequest)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: undoEventResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as undoEventResponse
-}
+);}
 
 
 
@@ -2966,15 +2773,15 @@ export const undoEvent = async (matchId: string,
 export const getUndoEventMutationKey = () => ['undoEvent'] as const;
 
 export const getUndoEventMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof undoEvent>>, TError,UndoEventMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof undoEvent>>, TError,UndoEventMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof undoEvent>>, TError,UndoEventMutationVariables, TContext> => {
 
 const mutationKey = getUndoEventMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -2982,7 +2789,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof undoEvent>>, UndoEventMutationVariables> = (props) => {
           const {matchId,data} = props ?? {};
 
-          return  undoEvent(matchId,data,fetchOptions)
+          return  undoEvent(matchId,data,requestOptions)
         }
 
 
@@ -2999,7 +2806,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Undo Event */
 export const useUndoEvent = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof undoEvent>>, TError,UndoEventMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof undoEvent>>, TError,UndoEventMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof undoEvent>>,
         TError,
@@ -3038,23 +2845,16 @@ export const getListTimeoutsUrl = (matchId: string,) => {
 /**
  * @summary List Timeouts
  */
-export const listTimeouts = async (matchId: string, options?: RequestInit): Promise<listTimeoutsResponse> => {
+export const listTimeouts = async (matchId: string, options?: Parameters<typeof apiClient>[1]): Promise<listTimeoutsResponse> => {
 
-  const res = await fetch(getListTimeoutsUrl(matchId),
+  return apiClient<listTimeoutsResponse>(getListTimeoutsUrl(matchId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listTimeoutsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listTimeoutsResponse
-}
+);}
 
 
 
@@ -3068,16 +2868,16 @@ export const getListTimeoutsQueryKey = (matchId: string,) => {
     }
 
 
-export const getListTimeoutsQueryOptions = <TData = Awaited<ReturnType<typeof listTimeouts>>, TError = HTTPValidationError>(matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTimeouts>>, TError, TData>>, fetch?: RequestInit}
+export const getListTimeoutsQueryOptions = <TData = Awaited<ReturnType<typeof listTimeouts>>, TError = HTTPValidationError>(matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTimeouts>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListTimeoutsQueryKey(matchId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTimeouts>>> = ({ signal }) => listTimeouts(matchId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTimeouts>>> = ({ signal }) => listTimeouts(matchId, { signal, ...requestOptions });
 
 
 
@@ -3098,7 +2898,7 @@ export function useListTimeouts<TData = Awaited<ReturnType<typeof listTimeouts>>
           TError,
           Awaited<ReturnType<typeof listTimeouts>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTimeouts>>, TError> }
 /** @summary List Timeouts */
@@ -3109,17 +2909,17 @@ export function useListTimeouts<TData = Awaited<ReturnType<typeof listTimeouts>>
           TError,
           Awaited<ReturnType<typeof listTimeouts>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTimeouts>>, TError> }
 /** @summary List Timeouts */
 export function useListTimeouts<TData = Awaited<ReturnType<typeof listTimeouts>>, TError = HTTPValidationError>(
- matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTimeouts>>, TError, TData>>, fetch?: RequestInit}
+ matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTimeouts>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTimeouts>>, TError> }
 /** @summary List Timeouts */
 export function useListTimeouts<TData = Awaited<ReturnType<typeof listTimeouts>>, TError = HTTPValidationError>(
- matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTimeouts>>, TError, TData>>, fetch?: RequestInit}
+ matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTimeouts>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTimeouts>>, TError> } {
 
@@ -3166,23 +2966,16 @@ export const getStartTimeoutUrl = (matchId: string,) => {
  * @summary Start Timeout
  */
 export const startTimeout = async (matchId: string,
-    timeoutStartRequest: TimeoutStartRequest, options?: RequestInit): Promise<startTimeoutResponse> => {
+    timeoutStartRequest: TimeoutStartRequest, options?: Parameters<typeof apiClient>[1]): Promise<startTimeoutResponse> => {
 
-  const res = await fetch(getStartTimeoutUrl(matchId),
+  return apiClient<startTimeoutResponse>(getStartTimeoutUrl(matchId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(timeoutStartRequest)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: startTimeoutResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as startTimeoutResponse
-}
+);}
 
 
 
@@ -3191,15 +2984,15 @@ export const startTimeout = async (matchId: string,
 export const getStartTimeoutMutationKey = () => ['startTimeout'] as const;
 
 export const getStartTimeoutMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startTimeout>>, TError,StartTimeoutMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startTimeout>>, TError,StartTimeoutMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof startTimeout>>, TError,StartTimeoutMutationVariables, TContext> => {
 
 const mutationKey = getStartTimeoutMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -3207,7 +3000,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof startTimeout>>, StartTimeoutMutationVariables> = (props) => {
           const {matchId,data} = props ?? {};
 
-          return  startTimeout(matchId,data,fetchOptions)
+          return  startTimeout(matchId,data,requestOptions)
         }
 
 
@@ -3224,7 +3017,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Start Timeout */
 export const useStartTimeout = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startTimeout>>, TError,StartTimeoutMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startTimeout>>, TError,StartTimeoutMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof startTimeout>>,
         TError,
@@ -3265,23 +3058,16 @@ export const getEndTimeoutUrl = (matchId: string,
  * @summary End Timeout
  */
 export const endTimeout = async (matchId: string,
-    timeoutId: string, options?: RequestInit): Promise<endTimeoutResponse> => {
+    timeoutId: string, options?: Parameters<typeof apiClient>[1]): Promise<endTimeoutResponse> => {
 
-  const res = await fetch(getEndTimeoutUrl(matchId,timeoutId),
+  return apiClient<endTimeoutResponse>(getEndTimeoutUrl(matchId,timeoutId),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: endTimeoutResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as endTimeoutResponse
-}
+);}
 
 
 
@@ -3290,15 +3076,15 @@ export const endTimeout = async (matchId: string,
 export const getEndTimeoutMutationKey = () => ['endTimeout'] as const;
 
 export const getEndTimeoutMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endTimeout>>, TError,EndTimeoutMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endTimeout>>, TError,EndTimeoutMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof endTimeout>>, TError,EndTimeoutMutationVariables, TContext> => {
 
 const mutationKey = getEndTimeoutMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -3306,7 +3092,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof endTimeout>>, EndTimeoutMutationVariables> = (props) => {
           const {matchId,timeoutId} = props ?? {};
 
-          return  endTimeout(matchId,timeoutId,fetchOptions)
+          return  endTimeout(matchId,timeoutId,requestOptions)
         }
 
 
@@ -3323,7 +3109,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary End Timeout */
 export const useEndTimeout = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endTimeout>>, TError,EndTimeoutMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endTimeout>>, TError,EndTimeoutMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof endTimeout>>,
         TError,
@@ -3362,23 +3148,16 @@ export const getGetScoresheetUrl = (matchId: string,) => {
 /**
  * @summary Get Scoresheet
  */
-export const getScoresheet = async (matchId: string, options?: RequestInit): Promise<getScoresheetResponse> => {
+export const getScoresheet = async (matchId: string, options?: Parameters<typeof apiClient>[1]): Promise<getScoresheetResponse> => {
 
-  const res = await fetch(getGetScoresheetUrl(matchId),
+  return apiClient<getScoresheetResponse>(getGetScoresheetUrl(matchId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getScoresheetResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getScoresheetResponse
-}
+);}
 
 
 
@@ -3392,16 +3171,16 @@ export const getGetScoresheetQueryKey = (matchId: string,) => {
     }
 
 
-export const getGetScoresheetQueryOptions = <TData = Awaited<ReturnType<typeof getScoresheet>>, TError = HTTPValidationError>(matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScoresheet>>, TError, TData>>, fetch?: RequestInit}
+export const getGetScoresheetQueryOptions = <TData = Awaited<ReturnType<typeof getScoresheet>>, TError = HTTPValidationError>(matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScoresheet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetScoresheetQueryKey(matchId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScoresheet>>> = ({ signal }) => getScoresheet(matchId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScoresheet>>> = ({ signal }) => getScoresheet(matchId, { signal, ...requestOptions });
 
 
 
@@ -3422,7 +3201,7 @@ export function useGetScoresheet<TData = Awaited<ReturnType<typeof getScoresheet
           TError,
           Awaited<ReturnType<typeof getScoresheet>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getScoresheet>>, TError> }
 /** @summary Get Scoresheet */
@@ -3433,17 +3212,17 @@ export function useGetScoresheet<TData = Awaited<ReturnType<typeof getScoresheet
           TError,
           Awaited<ReturnType<typeof getScoresheet>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getScoresheet>>, TError> }
 /** @summary Get Scoresheet */
 export function useGetScoresheet<TData = Awaited<ReturnType<typeof getScoresheet>>, TError = HTTPValidationError>(
- matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScoresheet>>, TError, TData>>, fetch?: RequestInit}
+ matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScoresheet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getScoresheet>>, TError> }
 /** @summary Get Scoresheet */
 export function useGetScoresheet<TData = Awaited<ReturnType<typeof getScoresheet>>, TError = HTTPValidationError>(
- matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScoresheet>>, TError, TData>>, fetch?: RequestInit}
+ matchId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScoresheet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getScoresheet>>, TError> } {
 
@@ -3490,23 +3269,16 @@ export const getUpdateScoresheetUrl = (matchId: string,) => {
  * @summary Update Scoresheet
  */
 export const updateScoresheet = async (matchId: string,
-    scoresheetUpdate: ScoresheetUpdate, options?: RequestInit): Promise<updateScoresheetResponse> => {
+    scoresheetUpdate: ScoresheetUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updateScoresheetResponse> => {
 
-  const res = await fetch(getUpdateScoresheetUrl(matchId),
+  return apiClient<updateScoresheetResponse>(getUpdateScoresheetUrl(matchId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(scoresheetUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateScoresheetResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateScoresheetResponse
-}
+);}
 
 
 
@@ -3515,15 +3287,15 @@ export const updateScoresheet = async (matchId: string,
 export const getUpdateScoresheetMutationKey = () => ['updateScoresheet'] as const;
 
 export const getUpdateScoresheetMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateScoresheet>>, TError,UpdateScoresheetMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateScoresheet>>, TError,UpdateScoresheetMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateScoresheet>>, TError,UpdateScoresheetMutationVariables, TContext> => {
 
 const mutationKey = getUpdateScoresheetMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -3531,7 +3303,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateScoresheet>>, UpdateScoresheetMutationVariables> = (props) => {
           const {matchId,data} = props ?? {};
 
-          return  updateScoresheet(matchId,data,fetchOptions)
+          return  updateScoresheet(matchId,data,requestOptions)
         }
 
 
@@ -3548,7 +3320,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Scoresheet */
 export const useUpdateScoresheet = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateScoresheet>>, TError,UpdateScoresheetMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateScoresheet>>, TError,UpdateScoresheetMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateScoresheet>>,
         TError,
@@ -3588,23 +3360,16 @@ export const getAddSignoffUrl = (matchId: string,) => {
  * @summary Add Signoff
  */
 export const addSignoff = async (matchId: string,
-    scoresheetSignoffSetup: ScoresheetSignoffSetup, options?: RequestInit): Promise<addSignoffResponse> => {
+    scoresheetSignoffSetup: ScoresheetSignoffSetup, options?: Parameters<typeof apiClient>[1]): Promise<addSignoffResponse> => {
 
-  const res = await fetch(getAddSignoffUrl(matchId),
+  return apiClient<addSignoffResponse>(getAddSignoffUrl(matchId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(scoresheetSignoffSetup)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: addSignoffResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as addSignoffResponse
-}
+);}
 
 
 
@@ -3613,15 +3378,15 @@ export const addSignoff = async (matchId: string,
 export const getAddSignoffMutationKey = () => ['addSignoff'] as const;
 
 export const getAddSignoffMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addSignoff>>, TError,AddSignoffMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addSignoff>>, TError,AddSignoffMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof addSignoff>>, TError,AddSignoffMutationVariables, TContext> => {
 
 const mutationKey = getAddSignoffMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -3629,7 +3394,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof addSignoff>>, AddSignoffMutationVariables> = (props) => {
           const {matchId,data} = props ?? {};
 
-          return  addSignoff(matchId,data,fetchOptions)
+          return  addSignoff(matchId,data,requestOptions)
         }
 
 
@@ -3646,7 +3411,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Add Signoff */
 export const useAddSignoff = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addSignoff>>, TError,AddSignoffMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addSignoff>>, TError,AddSignoffMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof addSignoff>>,
         TError,
@@ -3688,23 +3453,16 @@ export const getUpdateSignoffUrl = (matchId: string,
  */
 export const updateSignoff = async (matchId: string,
     signoffId: string,
-    signoffUpdate: SignoffUpdate, options?: RequestInit): Promise<updateSignoffResponse> => {
+    signoffUpdate: SignoffUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updateSignoffResponse> => {
 
-  const res = await fetch(getUpdateSignoffUrl(matchId,signoffId),
+  return apiClient<updateSignoffResponse>(getUpdateSignoffUrl(matchId,signoffId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(signoffUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateSignoffResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateSignoffResponse
-}
+);}
 
 
 
@@ -3713,15 +3471,15 @@ export const updateSignoff = async (matchId: string,
 export const getUpdateSignoffMutationKey = () => ['updateSignoff'] as const;
 
 export const getUpdateSignoffMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSignoff>>, TError,UpdateSignoffMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSignoff>>, TError,UpdateSignoffMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateSignoff>>, TError,UpdateSignoffMutationVariables, TContext> => {
 
 const mutationKey = getUpdateSignoffMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -3729,7 +3487,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateSignoff>>, UpdateSignoffMutationVariables> = (props) => {
           const {matchId,signoffId,data} = props ?? {};
 
-          return  updateSignoff(matchId,signoffId,data,fetchOptions)
+          return  updateSignoff(matchId,signoffId,data,requestOptions)
         }
 
 
@@ -3746,7 +3504,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Signoff */
 export const useUpdateSignoff = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSignoff>>, TError,UpdateSignoffMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSignoff>>, TError,UpdateSignoffMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateSignoff>>,
         TError,
@@ -3785,23 +3543,16 @@ export const getVerifyScoresheetUrl = (matchId: string,) => {
 /**
  * @summary Verify Scoresheet
  */
-export const verifyScoresheet = async (matchId: string, options?: RequestInit): Promise<verifyScoresheetResponse> => {
+export const verifyScoresheet = async (matchId: string, options?: Parameters<typeof apiClient>[1]): Promise<verifyScoresheetResponse> => {
 
-  const res = await fetch(getVerifyScoresheetUrl(matchId),
+  return apiClient<verifyScoresheetResponse>(getVerifyScoresheetUrl(matchId),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: verifyScoresheetResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as verifyScoresheetResponse
-}
+);}
 
 
 
@@ -3810,15 +3561,15 @@ export const verifyScoresheet = async (matchId: string, options?: RequestInit): 
 export const getVerifyScoresheetMutationKey = () => ['verifyScoresheet'] as const;
 
 export const getVerifyScoresheetMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyScoresheet>>, TError,VerifyScoresheetMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyScoresheet>>, TError,VerifyScoresheetMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof verifyScoresheet>>, TError,VerifyScoresheetMutationVariables, TContext> => {
 
 const mutationKey = getVerifyScoresheetMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -3826,7 +3577,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyScoresheet>>, VerifyScoresheetMutationVariables> = (props) => {
           const {matchId} = props ?? {};
 
-          return  verifyScoresheet(matchId,fetchOptions)
+          return  verifyScoresheet(matchId,requestOptions)
         }
 
 
@@ -3843,7 +3594,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Verify Scoresheet */
 export const useVerifyScoresheet = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyScoresheet>>, TError,VerifyScoresheetMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyScoresheet>>, TError,VerifyScoresheetMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof verifyScoresheet>>,
         TError,

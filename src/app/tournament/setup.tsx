@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { AuthRequired } from '@/components/auth/auth-required';
@@ -12,6 +12,7 @@ import { PageHeading, SectionTitle, StatTile } from '@/components/ui/page-headin
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { useAuth } from '@/context/auth-context';
 import { useTournament } from '@/context/tournament-context';
+import { getErrorMessage } from '@/api/client';
 import {
   TEAM_STATUS_META,
   hasPermission,
@@ -23,7 +24,6 @@ import {
   TOURNAMENT_TEMPLATES,
   buildTournamentInfo,
   countUnscheduledFixtures,
-  generateTournamentFixtures,
   getAgeGroupPreset,
   isValidIsoDate,
   type AgeGroupPreset,
@@ -60,7 +60,7 @@ function ChoicePill({
 
 export default function TournamentSetupScreen() {
   const { user, teams } = useAuth();
-  const { tournament, fixtures, saveTournamentSetup } = useTournament();
+  const { tournament, fixtures, saveTournamentSetup, generateFixtures } = useTournament();
 
   const initialTeamIds = tournament.teamIds.filter((teamId) =>
     teams.some((team) => team.id === teamId),
@@ -86,6 +86,26 @@ export default function TournamentSetupScreen() {
   const [previewSignature, setPreviewSignature] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!tournament.id) return;
+    setName(tournament.name);
+    setCategory(tournament.category);
+    setAgeGroup(tournament.ageGroup);
+    setFormat(tournament.format);
+    setStartDate(tournament.startDate);
+    setEndDate(tournament.endDate);
+    setOrganizer(tournament.organizer);
+    setPrimaryVenue(tournament.primaryVenue);
+    setPrimaryVenueCity(tournament.primaryVenueCity);
+    setCourtCount(String(tournament.courtCount));
+    setSlotTimesText(tournament.slotTimes.join(', '));
+    setSelectedTeamIds(tournament.teamIds);
+  }, [tournament.id]);
+
+  useEffect(() => {
+    setDraftFixtures(fixtures);
+  }, [fixtures]);
 
   if (!user) {
     return <AuthRequired title="Sign in to configure a tournament" />;
@@ -160,87 +180,79 @@ export default function TournamentSetupScreen() {
     return null;
   };
 
-  const generatePreview = () => {
+  const makeTournamentInfo = () => buildTournamentInfo({
+    id: tournament.id,
+    name,
+    category,
+    ageGroup,
+    format,
+    startDate: startDate.trim(),
+    endDate: endDate.trim(),
+    organizer,
+    primaryVenue,
+    primaryVenueCity,
+    courtCount: Number(courtCount) || 1,
+    slotTimes,
+    teamIds: selectedTeamIds,
+    teams,
+  });
+
+  const generatePreview = async () => {
     const validationError = validate();
     if (validationError) {
       setError(validationError);
       setMessage(null);
       return;
     }
-    const generated = generateTournamentFixtures(selectedTeamNames, {
-      format,
-      startDate: startDate.trim(),
-      slotTimes,
-      venue: primaryVenue.trim(),
-      courtCount: Number(courtCount) || 1,
-      randomize,
-      tournamentId: tournament.id,
-    });
-    if (!generated.length) {
-      setError('Could not generate fixtures for the selected teams and format.');
-      return;
+    try {
+      const generated = await generateFixtures(makeTournamentInfo(), randomize);
+      if (!generated.length) {
+        setError('The backend did not generate any fixtures for the selected teams and format.');
+        return;
+      }
+      setDraftFixtures(generated);
+      setPreviewSignature(signature);
+      setError(null);
+      setMessage(
+        `Generated ${generated.length} ${format === 'round_robin' ? 'league' : 'tournament'} ${
+          generated.length === 1 ? 'fixture' : 'fixtures'
+        } with random pairings. ${
+          countUnscheduledFixtures(generated)
+            ? 'Dates and venues left as TBD can be added later.'
+            : 'Each fixture has a provisional slot.'
+        }`,
+      );
+    } catch (generationError) {
+      setError(getErrorMessage(generationError, 'Could not generate fixtures.'));
+      setMessage(null);
     }
-    setDraftFixtures(generated);
-    setPreviewSignature(signature);
-    setError(null);
-    setMessage(
-      `Generated ${generated.length} ${format === 'round_robin' ? 'league' : 'tournament'} ${
-        generated.length === 1 ? 'fixture' : 'fixtures'
-      } with random pairings. ${
-        countUnscheduledFixtures(generated)
-          ? 'Dates and venues left as TBD can be added later.'
-          : 'Each fixture has a provisional slot.'
-      }`,
-    );
   };
 
-  const saveSetup = () => {
+  const saveSetup = async () => {
     const validationError = validate();
     if (validationError) {
       setError(validationError);
       setMessage(null);
       return;
     }
-    const generated =
-      previewSignature === signature && draftFixtures.length
-        ? draftFixtures
-        : generateTournamentFixtures(selectedTeamNames, {
-            format,
-            startDate: startDate.trim(),
-            slotTimes,
-            venue: primaryVenue.trim(),
-            courtCount: Number(courtCount) || 1,
-            randomize,
-            tournamentId: tournament.id,
-          });
-    if (!generated.length) {
-      setError('Could not generate fixtures for the selected teams and format.');
-      return;
+    try {
+      const info = makeTournamentInfo();
+      const generated =
+        previewSignature === signature && draftFixtures.length
+          ? draftFixtures
+          : await generateFixtures(info, randomize);
+      await saveTournamentSetup(info);
+      setDraftFixtures(generated);
+      setPreviewSignature(signature);
+      setSelectedTemplateId(null);
+      setError(null);
+      setMessage(
+        `${info.name} is saved with ${generated.length} fixtures. Match setup now uses these competition defaults, and venues and dates can be added from the venues desk.`,
+      );
+    } catch (saveError) {
+      setError(getErrorMessage(saveError, 'Could not save tournament setup.'));
+      setMessage(null);
     }
-    const info = buildTournamentInfo({
-      id: tournament.id,
-      name,
-      category,
-      ageGroup,
-      format,
-      startDate: startDate.trim(),
-      endDate: endDate.trim(),
-      organizer,
-      primaryVenue,
-      primaryVenueCity,
-      courtCount: Number(courtCount) || 1,
-      slotTimes,
-      teamIds: selectedTeamIds,
-      teams,
-    });
-    saveTournamentSetup(info, generated);
-    setDraftFixtures(generated);
-    setPreviewSignature(signature);
-    setSelectedTemplateId(null);
-    setError(null);
-    setMessage(
-      `${info.name} is saved with ${generated.length} fixtures. Match setup now uses these competition defaults, and venues and dates can be added from the venues desk.`,
-    );
   };
 
   const applyTemplate = (template: TournamentTemplate) => {

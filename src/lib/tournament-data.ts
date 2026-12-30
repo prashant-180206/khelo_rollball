@@ -1,8 +1,4 @@
 import {
-  CURRENT_DATE,
-  DEMO_FIXTURES,
-  DEMO_TEAMS,
-  EVENT_NAME,
   type Fixture,
   type TeamInfo,
 } from '@/lib/auth-data';
@@ -18,6 +14,7 @@ export type TournamentVenue = {
 
 export type TournamentInfo = {
   id: string;
+  competitionId?: string;
   name: string;
   category: 'Men' | 'Women';
   ageGroup: string;
@@ -240,34 +237,6 @@ export const TOURNAMENT_TEMPLATES: TournamentTemplate[] = [
     slotTimes: ['09:00', '10:00', '11:00'],
   },
 ];
-
-export const DEMO_VENUES: TournamentVenue[] = [
-  {
-    id: 'venue-1',
-    name: 'Shree Shiv Chhatrapati Sports Complex',
-    city: 'Pune',
-    courts: ['Court 1', 'Court 2'],
-  },
-];
-
-export const DEFAULT_TOURNAMENT: TournamentInfo = {
-  id: 'tournament-1',
-  name: EVENT_NAME,
-  category: 'Men',
-  ageGroup: 'Senior (Above 17)',
-  format: 'knockout',
-  startDate: '2026-12-30',
-  endDate: '2026-12-31',
-  organizer: 'Match Handling Committee',
-  primaryVenue: 'Shree Shiv Chhatrapati Sports Complex',
-  primaryVenueCity: 'Pune',
-  courtCount: 2,
-  slotTimes: ['10:00', '12:00', '16:00', '18:30'],
-  teamIds: DEMO_TEAMS.map((team) => team.id),
-  teamNames: DEMO_TEAMS.map((team) => team.name),
-  rulesPresetId: 'senior',
-  generatedOn: CURRENT_DATE,
-};
 
 export function getAgeGroupPreset(ageGroup: string): AgeGroupPreset {
   const normalized = ageGroup.toLowerCase();
@@ -536,10 +505,9 @@ export function generateTournamentFixtures(
 export function buildCompetitionSetupHelper(
   tournament: TournamentInfo,
   fixtures: Fixture[],
+  activePreset = getAgeGroupPreset(tournament.ageGroup),
 ): MatchSetupDefaults {
-  const preset = getAgeGroupPreset(tournament.ageGroup);
-  const activeFixture =
-    fixtures.find((fixture) => fixture.status === 'scheduled') ?? fixtures[0] ?? DEMO_FIXTURES[0];
+  const activeFixture = fixtures.find((fixture) => fixture.status === 'scheduled') ?? fixtures[0];
 
   return {
     sourceTournamentId: tournament.id,
@@ -547,31 +515,26 @@ export function buildCompetitionSetupHelper(
     competition: tournament.name,
     category: tournament.category,
     ageGroup: tournament.ageGroup,
-    stage: activeFixture?.stage ?? 'Group stage',
-    matchNo: activeFixture?.matchNo ?? '1',
+    stage: activeFixture?.stage ?? 'Group',
+    matchNo: activeFixture?.matchNo ?? 'TBD',
     venue:
       activeFixture && activeFixture.venue !== 'TBD'
         ? activeFixture.venue
         : tournament.primaryVenue || 'TBD',
-    court:
-      activeFixture && activeFixture.court !== 'TBD'
-        ? activeFixture.court
-        : tournament.courtCount > 1
-          ? 'Court 1'
-          : 'Court 1',
+    court: activeFixture?.court ?? 'TBD',
     date: activeFixture?.date ?? 'TBD',
     startTime: activeFixture?.time ?? tournament.slotTimes[0] ?? 'TBD',
     homeTeam: activeFixture?.teamA ?? tournament.teamNames[0] ?? 'TBD',
     awayTeam: activeFixture?.teamB ?? tournament.teamNames[1] ?? 'TBD',
-    rulesPresetId: preset.id,
-    timingLabel: preset.timingLabel,
-    halfMinutes: String(preset.halfMinutes),
-    intervalMinutes: String(preset.intervalMinutes),
-    timeoutsPerHalf: String(preset.timeoutsPerHalf),
-    timeoutSeconds: String(preset.timeoutSeconds),
-    yellowCardMinutes: String(preset.yellowCardMinutes),
-    foulsToSendOff: String(preset.foulsToSendOff),
-    teamFoulPenaltyThreshold: String(preset.teamFoulPenaltyThreshold),
+    rulesPresetId: activePreset.id,
+    timingLabel: activePreset.timingLabel,
+    halfMinutes: String(activePreset.halfMinutes),
+    intervalMinutes: String(activePreset.intervalMinutes),
+    timeoutsPerHalf: String(activePreset.timeoutsPerHalf),
+    timeoutSeconds: String(activePreset.timeoutSeconds),
+    yellowCardMinutes: String(activePreset.yellowCardMinutes),
+    foulsToSendOff: String(activePreset.foulsToSendOff),
+    teamFoulPenaltyThreshold: String(activePreset.teamFoulPenaltyThreshold),
     referee1: activeFixture?.officials.referee1 ?? '',
     referee2: activeFixture?.officials.referee2 ?? '',
     timekeeper: activeFixture?.officials.timekeeper ?? '',
@@ -616,7 +579,7 @@ export function buildTournamentInfo(input: {
     teamIds: input.teamIds,
     teamNames,
     rulesPresetId: preset.id,
-    generatedOn: CURRENT_DATE,
+    generatedOn: new Date().toISOString().slice(0, 10),
   };
 }
 

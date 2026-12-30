@@ -37,7 +37,10 @@ import type {
   UserUpdate
 } from '../../models';
 
+import { apiClient } from '../../../client';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -99,23 +102,16 @@ export const getListPermissionsUrl = () => {
 /**
  * @summary List Permissions
  */
-export const listPermissions = async ( options?: RequestInit): Promise<listPermissionsResponse> => {
+export const listPermissions = async ( options?: Parameters<typeof apiClient>[1]): Promise<listPermissionsResponse> => {
 
-  const res = await fetch(getListPermissionsUrl(),
+  return apiClient<listPermissionsResponse>(getListPermissionsUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listPermissionsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listPermissionsResponse
-}
+);}
 
 
 
@@ -129,16 +125,16 @@ export const getListPermissionsQueryKey = () => {
     }
 
 
-export const getListPermissionsQueryOptions = <TData = Awaited<ReturnType<typeof listPermissions>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPermissions>>, TError, TData>>, fetch?: RequestInit}
+export const getListPermissionsQueryOptions = <TData = Awaited<ReturnType<typeof listPermissions>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPermissions>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListPermissionsQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPermissions>>> = ({ signal }) => listPermissions({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPermissions>>> = ({ signal }) => listPermissions({ signal, ...requestOptions });
 
 
 
@@ -159,7 +155,7 @@ export function useListPermissions<TData = Awaited<ReturnType<typeof listPermiss
           TError,
           Awaited<ReturnType<typeof listPermissions>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPermissions>>, TError> }
 /** @summary List Permissions */
@@ -170,17 +166,17 @@ export function useListPermissions<TData = Awaited<ReturnType<typeof listPermiss
           TError,
           Awaited<ReturnType<typeof listPermissions>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPermissions>>, TError> }
 /** @summary List Permissions */
 export function useListPermissions<TData = Awaited<ReturnType<typeof listPermissions>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPermissions>>, TError, TData>>, fetch?: RequestInit}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPermissions>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPermissions>>, TError> }
 /** @summary List Permissions */
 export function useListPermissions<TData = Awaited<ReturnType<typeof listPermissions>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPermissions>>, TError, TData>>, fetch?: RequestInit}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPermissions>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPermissions>>, TError> } {
 
@@ -219,23 +215,16 @@ export const getListRolesUrl = () => {
 /**
  * @summary List Roles
  */
-export const listRoles = async ( options?: RequestInit): Promise<listRolesResponse> => {
+export const listRoles = async ( options?: Parameters<typeof apiClient>[1]): Promise<listRolesResponse> => {
 
-  const res = await fetch(getListRolesUrl(),
+  return apiClient<listRolesResponse>(getListRolesUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listRolesResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listRolesResponse
-}
+);}
 
 
 
@@ -249,16 +238,16 @@ export const getListRolesQueryKey = () => {
     }
 
 
-export const getListRolesQueryOptions = <TData = Awaited<ReturnType<typeof listRoles>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData>>, fetch?: RequestInit}
+export const getListRolesQueryOptions = <TData = Awaited<ReturnType<typeof listRoles>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListRolesQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRoles>>> = ({ signal }) => listRoles({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRoles>>> = ({ signal }) => listRoles({ signal, ...requestOptions });
 
 
 
@@ -279,7 +268,7 @@ export function useListRoles<TData = Awaited<ReturnType<typeof listRoles>>, TErr
           TError,
           Awaited<ReturnType<typeof listRoles>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRoles>>, TError> }
 /** @summary List Roles */
@@ -290,17 +279,17 @@ export function useListRoles<TData = Awaited<ReturnType<typeof listRoles>>, TErr
           TError,
           Awaited<ReturnType<typeof listRoles>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRoles>>, TError> }
 /** @summary List Roles */
 export function useListRoles<TData = Awaited<ReturnType<typeof listRoles>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData>>, fetch?: RequestInit}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRoles>>, TError> }
 /** @summary List Roles */
 export function useListRoles<TData = Awaited<ReturnType<typeof listRoles>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData>>, fetch?: RequestInit}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRoles>>, TError> } {
 
@@ -346,23 +335,16 @@ export const getCreateRoleUrl = () => {
 /**
  * @summary Create Role
  */
-export const createRole = async (roleCreate: RoleCreate, options?: RequestInit): Promise<createRoleResponse> => {
+export const createRole = async (roleCreate: RoleCreate, options?: Parameters<typeof apiClient>[1]): Promise<createRoleResponse> => {
 
-  const res = await fetch(getCreateRoleUrl(),
+  return apiClient<createRoleResponse>(getCreateRoleUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(roleCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createRoleResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createRoleResponse
-}
+);}
 
 
 
@@ -371,15 +353,15 @@ export const createRole = async (roleCreate: RoleCreate, options?: RequestInit):
 export const getCreateRoleMutationKey = () => ['createRole'] as const;
 
 export const getCreateRoleMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRole>>, TError,CreateRoleMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRole>>, TError,CreateRoleMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createRole>>, TError,CreateRoleMutationVariables, TContext> => {
 
 const mutationKey = getCreateRoleMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -387,7 +369,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRole>>, CreateRoleMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  createRole(data,fetchOptions)
+          return  createRole(data,requestOptions)
         }
 
 
@@ -404,7 +386,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Create Role */
 export const useCreateRole = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRole>>, TError,CreateRoleMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRole>>, TError,CreateRoleMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createRole>>,
         TError,
@@ -444,23 +426,16 @@ export const getUpdateRoleUrl = (roleId: string,) => {
  * @summary Update Role
  */
 export const updateRole = async (roleId: string,
-    roleUpdate: RoleUpdate, options?: RequestInit): Promise<updateRoleResponse> => {
+    roleUpdate: RoleUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updateRoleResponse> => {
 
-  const res = await fetch(getUpdateRoleUrl(roleId),
+  return apiClient<updateRoleResponse>(getUpdateRoleUrl(roleId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(roleUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateRoleResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateRoleResponse
-}
+);}
 
 
 
@@ -469,15 +444,15 @@ export const updateRole = async (roleId: string,
 export const getUpdateRoleMutationKey = () => ['updateRole'] as const;
 
 export const getUpdateRoleMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRole>>, TError,UpdateRoleMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRole>>, TError,UpdateRoleMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateRole>>, TError,UpdateRoleMutationVariables, TContext> => {
 
 const mutationKey = getUpdateRoleMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -485,7 +460,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRole>>, UpdateRoleMutationVariables> = (props) => {
           const {roleId,data} = props ?? {};
 
-          return  updateRole(roleId,data,fetchOptions)
+          return  updateRole(roleId,data,requestOptions)
         }
 
 
@@ -502,7 +477,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Role */
 export const useUpdateRole = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRole>>, TError,UpdateRoleMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRole>>, TError,UpdateRoleMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateRole>>,
         TError,
@@ -542,23 +517,16 @@ export const getSetRolePermissionsUrl = (roleId: string,) => {
  * @summary Set Role Permissions
  */
 export const setRolePermissions = async (roleId: string,
-    rolePermissionsUpdate: RolePermissionsUpdate, options?: RequestInit): Promise<setRolePermissionsResponse> => {
+    rolePermissionsUpdate: RolePermissionsUpdate, options?: Parameters<typeof apiClient>[1]): Promise<setRolePermissionsResponse> => {
 
-  const res = await fetch(getSetRolePermissionsUrl(roleId),
+  return apiClient<setRolePermissionsResponse>(getSetRolePermissionsUrl(roleId),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(rolePermissionsUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: setRolePermissionsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as setRolePermissionsResponse
-}
+);}
 
 
 
@@ -567,15 +535,15 @@ export const setRolePermissions = async (roleId: string,
 export const getSetRolePermissionsMutationKey = () => ['setRolePermissions'] as const;
 
 export const getSetRolePermissionsMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setRolePermissions>>, TError,SetRolePermissionsMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setRolePermissions>>, TError,SetRolePermissionsMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setRolePermissions>>, TError,SetRolePermissionsMutationVariables, TContext> => {
 
 const mutationKey = getSetRolePermissionsMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -583,7 +551,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof setRolePermissions>>, SetRolePermissionsMutationVariables> = (props) => {
           const {roleId,data} = props ?? {};
 
-          return  setRolePermissions(roleId,data,fetchOptions)
+          return  setRolePermissions(roleId,data,requestOptions)
         }
 
 
@@ -600,7 +568,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Set Role Permissions */
 export const useSetRolePermissions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setRolePermissions>>, TError,SetRolePermissionsMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setRolePermissions>>, TError,SetRolePermissionsMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setRolePermissions>>,
         TError,
@@ -646,23 +614,16 @@ export const getListUsersUrl = (params?: ListUsersParams,) => {
 /**
  * @summary List Users
  */
-export const listUsers = async (params?: ListUsersParams, options?: RequestInit): Promise<listUsersResponse> => {
+export const listUsers = async (params?: ListUsersParams, options?: Parameters<typeof apiClient>[1]): Promise<listUsersResponse> => {
 
-  const res = await fetch(getListUsersUrl(params),
+  return apiClient<listUsersResponse>(getListUsersUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listUsersResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listUsersResponse
-}
+);}
 
 
 
@@ -676,16 +637,16 @@ export const getListUsersQueryKey = (params?: ListUsersParams,) => {
     }
 
 
-export const getListUsersQueryOptions = <TData = Awaited<ReturnType<typeof listUsers>>, TError = HTTPValidationError>(params?: ListUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, fetch?: RequestInit}
+export const getListUsersQueryOptions = <TData = Awaited<ReturnType<typeof listUsers>>, TError = HTTPValidationError>(params?: ListUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListUsersQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUsers>>> = ({ signal }) => listUsers(params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUsers>>> = ({ signal }) => listUsers(params, { signal, ...requestOptions });
 
 
 
@@ -706,7 +667,7 @@ export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TErr
           TError,
           Awaited<ReturnType<typeof listUsers>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError> }
 /** @summary List Users */
@@ -717,17 +678,17 @@ export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TErr
           TError,
           Awaited<ReturnType<typeof listUsers>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError> }
 /** @summary List Users */
 export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = HTTPValidationError>(
- params?: ListUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, fetch?: RequestInit}
+ params?: ListUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError> }
 /** @summary List Users */
 export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = HTTPValidationError>(
- params?: ListUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, fetch?: RequestInit}
+ params?: ListUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError> } {
 
@@ -773,23 +734,16 @@ export const getCreateUserUrl = () => {
 /**
  * @summary Create User
  */
-export const createUser = async (userCreate: UserCreate, options?: RequestInit): Promise<createUserResponse> => {
+export const createUser = async (userCreate: UserCreate, options?: Parameters<typeof apiClient>[1]): Promise<createUserResponse> => {
 
-  const res = await fetch(getCreateUserUrl(),
+  return apiClient<createUserResponse>(getCreateUserUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(userCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createUserResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createUserResponse
-}
+);}
 
 
 
@@ -798,15 +752,15 @@ export const createUser = async (userCreate: UserCreate, options?: RequestInit):
 export const getCreateUserMutationKey = () => ['createUser'] as const;
 
 export const getCreateUserMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUser>>, TError,CreateUserMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUser>>, TError,CreateUserMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createUser>>, TError,CreateUserMutationVariables, TContext> => {
 
 const mutationKey = getCreateUserMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -814,7 +768,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createUser>>, CreateUserMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  createUser(data,fetchOptions)
+          return  createUser(data,requestOptions)
         }
 
 
@@ -831,7 +785,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Create User */
 export const useCreateUser = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUser>>, TError,CreateUserMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUser>>, TError,CreateUserMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createUser>>,
         TError,
@@ -870,23 +824,16 @@ export const getGetUserUrl = (userId: string,) => {
 /**
  * @summary Get User
  */
-export const getUser = async (userId: string, options?: RequestInit): Promise<getUserResponse> => {
+export const getUser = async (userId: string, options?: Parameters<typeof apiClient>[1]): Promise<getUserResponse> => {
 
-  const res = await fetch(getGetUserUrl(userId),
+  return apiClient<getUserResponse>(getGetUserUrl(userId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getUserResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getUserResponse
-}
+);}
 
 
 
@@ -900,16 +847,16 @@ export const getGetUserQueryKey = (userId: string,) => {
     }
 
 
-export const getGetUserQueryOptions = <TData = Awaited<ReturnType<typeof getUser>>, TError = HTTPValidationError>(userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData>>, fetch?: RequestInit}
+export const getGetUserQueryOptions = <TData = Awaited<ReturnType<typeof getUser>>, TError = HTTPValidationError>(userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetUserQueryKey(userId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUser>>> = ({ signal }) => getUser(userId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUser>>> = ({ signal }) => getUser(userId, { signal, ...requestOptions });
 
 
 
@@ -930,7 +877,7 @@ export function useGetUser<TData = Awaited<ReturnType<typeof getUser>>, TError =
           TError,
           Awaited<ReturnType<typeof getUser>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUser>>, TError> }
 /** @summary Get User */
@@ -941,17 +888,17 @@ export function useGetUser<TData = Awaited<ReturnType<typeof getUser>>, TError =
           TError,
           Awaited<ReturnType<typeof getUser>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUser>>, TError> }
 /** @summary Get User */
 export function useGetUser<TData = Awaited<ReturnType<typeof getUser>>, TError = HTTPValidationError>(
- userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData>>, fetch?: RequestInit}
+ userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUser>>, TError> }
 /** @summary Get User */
 export function useGetUser<TData = Awaited<ReturnType<typeof getUser>>, TError = HTTPValidationError>(
- userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData>>, fetch?: RequestInit}
+ userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUser>>, TError> } {
 
@@ -998,23 +945,16 @@ export const getUpdateUserUrl = (userId: string,) => {
  * @summary Update User
  */
 export const updateUser = async (userId: string,
-    userUpdate: UserUpdate, options?: RequestInit): Promise<updateUserResponse> => {
+    userUpdate: UserUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updateUserResponse> => {
 
-  const res = await fetch(getUpdateUserUrl(userId),
+  return apiClient<updateUserResponse>(getUpdateUserUrl(userId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(userUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateUserResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateUserResponse
-}
+);}
 
 
 
@@ -1023,15 +963,15 @@ export const updateUser = async (userId: string,
 export const getUpdateUserMutationKey = () => ['updateUser'] as const;
 
 export const getUpdateUserMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUser>>, TError,UpdateUserMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUser>>, TError,UpdateUserMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateUser>>, TError,UpdateUserMutationVariables, TContext> => {
 
 const mutationKey = getUpdateUserMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1039,7 +979,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUser>>, UpdateUserMutationVariables> = (props) => {
           const {userId,data} = props ?? {};
 
-          return  updateUser(userId,data,fetchOptions)
+          return  updateUser(userId,data,requestOptions)
         }
 
 
@@ -1056,7 +996,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update User */
 export const useUpdateUser = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUser>>, TError,UpdateUserMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUser>>, TError,UpdateUserMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateUser>>,
         TError,
@@ -1096,23 +1036,16 @@ export const getAssignRoleUrl = (userId: string,) => {
  * @summary Assign Role
  */
 export const assignRole = async (userId: string,
-    roleAssignRequest: RoleAssignRequest, options?: RequestInit): Promise<assignRoleResponse> => {
+    roleAssignRequest: RoleAssignRequest, options?: Parameters<typeof apiClient>[1]): Promise<assignRoleResponse> => {
 
-  const res = await fetch(getAssignRoleUrl(userId),
+  return apiClient<assignRoleResponse>(getAssignRoleUrl(userId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(roleAssignRequest)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: assignRoleResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as assignRoleResponse
-}
+);}
 
 
 
@@ -1121,15 +1054,15 @@ export const assignRole = async (userId: string,
 export const getAssignRoleMutationKey = () => ['assignRole'] as const;
 
 export const getAssignRoleMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignRole>>, TError,AssignRoleMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignRole>>, TError,AssignRoleMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof assignRole>>, TError,AssignRoleMutationVariables, TContext> => {
 
 const mutationKey = getAssignRoleMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1137,7 +1070,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof assignRole>>, AssignRoleMutationVariables> = (props) => {
           const {userId,data} = props ?? {};
 
-          return  assignRole(userId,data,fetchOptions)
+          return  assignRole(userId,data,requestOptions)
         }
 
 
@@ -1154,7 +1087,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Assign Role */
 export const useAssignRole = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignRole>>, TError,AssignRoleMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignRole>>, TError,AssignRoleMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof assignRole>>,
         TError,
@@ -1195,23 +1128,16 @@ export const getRemoveRoleUrl = (userId: string,
  * @summary Remove Role
  */
 export const removeRole = async (userId: string,
-    roleId: string, options?: RequestInit): Promise<removeRoleResponse> => {
+    roleId: string, options?: Parameters<typeof apiClient>[1]): Promise<removeRoleResponse> => {
 
-  const res = await fetch(getRemoveRoleUrl(userId,roleId),
+  return apiClient<removeRoleResponse>(getRemoveRoleUrl(userId,roleId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: removeRoleResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as removeRoleResponse
-}
+);}
 
 
 
@@ -1220,15 +1146,15 @@ export const removeRole = async (userId: string,
 export const getRemoveRoleMutationKey = () => ['removeRole'] as const;
 
 export const getRemoveRoleMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeRole>>, TError,RemoveRoleMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeRole>>, TError,RemoveRoleMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof removeRole>>, TError,RemoveRoleMutationVariables, TContext> => {
 
 const mutationKey = getRemoveRoleMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1236,7 +1162,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeRole>>, RemoveRoleMutationVariables> = (props) => {
           const {userId,roleId} = props ?? {};
 
-          return  removeRole(userId,roleId,fetchOptions)
+          return  removeRole(userId,roleId,requestOptions)
         }
 
 
@@ -1253,7 +1179,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Remove Role */
 export const useRemoveRole = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeRole>>, TError,RemoveRoleMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeRole>>, TError,RemoveRoleMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeRole>>,
         TError,
@@ -1292,23 +1218,16 @@ export const getSuspendUserUrl = (userId: string,) => {
 /**
  * @summary Suspend User
  */
-export const suspendUser = async (userId: string, options?: RequestInit): Promise<suspendUserResponse> => {
+export const suspendUser = async (userId: string, options?: Parameters<typeof apiClient>[1]): Promise<suspendUserResponse> => {
 
-  const res = await fetch(getSuspendUserUrl(userId),
+  return apiClient<suspendUserResponse>(getSuspendUserUrl(userId),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: suspendUserResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as suspendUserResponse
-}
+);}
 
 
 
@@ -1317,15 +1236,15 @@ export const suspendUser = async (userId: string, options?: RequestInit): Promis
 export const getSuspendUserMutationKey = () => ['suspendUser'] as const;
 
 export const getSuspendUserMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suspendUser>>, TError,SuspendUserMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suspendUser>>, TError,SuspendUserMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof suspendUser>>, TError,SuspendUserMutationVariables, TContext> => {
 
 const mutationKey = getSuspendUserMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1333,7 +1252,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof suspendUser>>, SuspendUserMutationVariables> = (props) => {
           const {userId} = props ?? {};
 
-          return  suspendUser(userId,fetchOptions)
+          return  suspendUser(userId,requestOptions)
         }
 
 
@@ -1350,7 +1269,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Suspend User */
 export const useSuspendUser = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suspendUser>>, TError,SuspendUserMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suspendUser>>, TError,SuspendUserMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof suspendUser>>,
         TError,
@@ -1389,23 +1308,16 @@ export const getActivateUserUrl = (userId: string,) => {
 /**
  * @summary Activate User
  */
-export const activateUser = async (userId: string, options?: RequestInit): Promise<activateUserResponse> => {
+export const activateUser = async (userId: string, options?: Parameters<typeof apiClient>[1]): Promise<activateUserResponse> => {
 
-  const res = await fetch(getActivateUserUrl(userId),
+  return apiClient<activateUserResponse>(getActivateUserUrl(userId),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: activateUserResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as activateUserResponse
-}
+);}
 
 
 
@@ -1414,15 +1326,15 @@ export const activateUser = async (userId: string, options?: RequestInit): Promi
 export const getActivateUserMutationKey = () => ['activateUser'] as const;
 
 export const getActivateUserMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateUser>>, TError,ActivateUserMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateUser>>, TError,ActivateUserMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof activateUser>>, TError,ActivateUserMutationVariables, TContext> => {
 
 const mutationKey = getActivateUserMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1430,7 +1342,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof activateUser>>, ActivateUserMutationVariables> = (props) => {
           const {userId} = props ?? {};
 
-          return  activateUser(userId,fetchOptions)
+          return  activateUser(userId,requestOptions)
         }
 
 
@@ -1447,7 +1359,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Activate User */
 export const useActivateUser = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateUser>>, TError,ActivateUserMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateUser>>, TError,ActivateUserMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof activateUser>>,
         TError,
@@ -1493,23 +1405,16 @@ export const getListInvitesUrl = (params?: ListInvitesParams,) => {
 /**
  * @summary List Invites
  */
-export const listInvites = async (params?: ListInvitesParams, options?: RequestInit): Promise<listInvitesResponse> => {
+export const listInvites = async (params?: ListInvitesParams, options?: Parameters<typeof apiClient>[1]): Promise<listInvitesResponse> => {
 
-  const res = await fetch(getListInvitesUrl(params),
+  return apiClient<listInvitesResponse>(getListInvitesUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listInvitesResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listInvitesResponse
-}
+);}
 
 
 
@@ -1523,16 +1428,16 @@ export const getListInvitesQueryKey = (params?: ListInvitesParams,) => {
     }
 
 
-export const getListInvitesQueryOptions = <TData = Awaited<ReturnType<typeof listInvites>>, TError = HTTPValidationError>(params?: ListInvitesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvites>>, TError, TData>>, fetch?: RequestInit}
+export const getListInvitesQueryOptions = <TData = Awaited<ReturnType<typeof listInvites>>, TError = HTTPValidationError>(params?: ListInvitesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvites>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListInvitesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listInvites>>> = ({ signal }) => listInvites(params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listInvites>>> = ({ signal }) => listInvites(params, { signal, ...requestOptions });
 
 
 
@@ -1553,7 +1458,7 @@ export function useListInvites<TData = Awaited<ReturnType<typeof listInvites>>, 
           TError,
           Awaited<ReturnType<typeof listInvites>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInvites>>, TError> }
 /** @summary List Invites */
@@ -1564,17 +1469,17 @@ export function useListInvites<TData = Awaited<ReturnType<typeof listInvites>>, 
           TError,
           Awaited<ReturnType<typeof listInvites>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInvites>>, TError> }
 /** @summary List Invites */
 export function useListInvites<TData = Awaited<ReturnType<typeof listInvites>>, TError = HTTPValidationError>(
- params?: ListInvitesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvites>>, TError, TData>>, fetch?: RequestInit}
+ params?: ListInvitesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvites>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInvites>>, TError> }
 /** @summary List Invites */
 export function useListInvites<TData = Awaited<ReturnType<typeof listInvites>>, TError = HTTPValidationError>(
- params?: ListInvitesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvites>>, TError, TData>>, fetch?: RequestInit}
+ params?: ListInvitesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvites>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listInvites>>, TError> } {
 
@@ -1620,23 +1525,16 @@ export const getCreateInviteUrl = () => {
 /**
  * @summary Create Invite
  */
-export const createInvite = async (inviteCreate: InviteCreate, options?: RequestInit): Promise<createInviteResponse> => {
+export const createInvite = async (inviteCreate: InviteCreate, options?: Parameters<typeof apiClient>[1]): Promise<createInviteResponse> => {
 
-  const res = await fetch(getCreateInviteUrl(),
+  return apiClient<createInviteResponse>(getCreateInviteUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(inviteCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createInviteResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createInviteResponse
-}
+);}
 
 
 
@@ -1645,15 +1543,15 @@ export const createInvite = async (inviteCreate: InviteCreate, options?: Request
 export const getCreateInviteMutationKey = () => ['createInvite'] as const;
 
 export const getCreateInviteMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInvite>>, TError,CreateInviteMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInvite>>, TError,CreateInviteMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createInvite>>, TError,CreateInviteMutationVariables, TContext> => {
 
 const mutationKey = getCreateInviteMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1661,7 +1559,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createInvite>>, CreateInviteMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  createInvite(data,fetchOptions)
+          return  createInvite(data,requestOptions)
         }
 
 
@@ -1678,7 +1576,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Create Invite */
 export const useCreateInvite = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInvite>>, TError,CreateInviteMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInvite>>, TError,CreateInviteMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createInvite>>,
         TError,
@@ -1717,23 +1615,16 @@ export const getRevokeInviteUrl = (inviteId: string,) => {
 /**
  * @summary Revoke Invite
  */
-export const revokeInvite = async (inviteId: string, options?: RequestInit): Promise<revokeInviteResponse> => {
+export const revokeInvite = async (inviteId: string, options?: Parameters<typeof apiClient>[1]): Promise<revokeInviteResponse> => {
 
-  const res = await fetch(getRevokeInviteUrl(inviteId),
+  return apiClient<revokeInviteResponse>(getRevokeInviteUrl(inviteId),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: revokeInviteResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as revokeInviteResponse
-}
+);}
 
 
 
@@ -1742,15 +1633,15 @@ export const revokeInvite = async (inviteId: string, options?: RequestInit): Pro
 export const getRevokeInviteMutationKey = () => ['revokeInvite'] as const;
 
 export const getRevokeInviteMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeInvite>>, TError,RevokeInviteMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeInvite>>, TError,RevokeInviteMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof revokeInvite>>, TError,RevokeInviteMutationVariables, TContext> => {
 
 const mutationKey = getRevokeInviteMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1758,7 +1649,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeInvite>>, RevokeInviteMutationVariables> = (props) => {
           const {inviteId} = props ?? {};
 
-          return  revokeInvite(inviteId,fetchOptions)
+          return  revokeInvite(inviteId,requestOptions)
         }
 
 
@@ -1775,7 +1666,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Revoke Invite */
 export const useRevokeInvite = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeInvite>>, TError,RevokeInviteMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeInvite>>, TError,RevokeInviteMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof revokeInvite>>,
         TError,

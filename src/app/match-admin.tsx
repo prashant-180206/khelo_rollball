@@ -40,7 +40,7 @@ function OfficialRow({ label, value }: { label: string; value: string }) {
 export default function MatchAdminScreen() {
   const { user, teams } = useAuth();
   const { tournament, fixtures, updateFixture, addFixture } = useTournament();
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; message: string } | null>(null);
   const [assigning, setAssigning] = useState<Fixture | null>(null);
   const [referee1, setReferee1] = useState('');
   const [referee2, setReferee2] = useState('');
@@ -52,7 +52,7 @@ export default function MatchAdminScreen() {
   const [newStage, setNewStage] = useState('Semi-final');
   const [newTeamA, setNewTeamA] = useState(teams[0]?.name ?? '');
   const [newTeamB, setNewTeamB] = useState(teams[1]?.name ?? '');
-  const [newDate, setNewDate] = useState('2026-12-31');
+  const [newDate, setNewDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [newTime, setNewTime] = useState('16:00');
   const [newVenue, setNewVenue] = useState('');
   const [newCourt, setNewCourt] = useState('Court 1');
@@ -92,22 +92,37 @@ export default function MatchAdminScreen() {
     setScorer(fixture.officials.scorer);
   };
 
-  const saveOfficials = () => {
+  const saveOfficials = async () => {
     if (!assigning) return;
-    updateFixture(assigning.id, {
-      officials: { referee1, referee2, timekeeper, scorer },
-    });
-    setNotice(`Officials updated for Match #${assigning.matchNo}.`);
-    setAssigning(null);
+    try {
+      await updateFixture(assigning.id, {
+        officials: { referee1, referee2, timekeeper, scorer },
+      });
+      setNotice({ tone: 'success', message: `Officials updated for Match #${assigning.matchNo}.` });
+      setAssigning(null);
+    } catch (requestError) {
+      setNotice({
+        tone: 'danger',
+        message: requestError instanceof Error ? requestError.message : 'Unable to update officials.',
+      });
+    }
   };
 
-  const advanceStatus = (fixture: Fixture) => {
+  const advanceStatus = async (fixture: Fixture) => {
     const nextStatus: Fixture['status'] =
       fixture.status === 'scheduled' ? 'live' : fixture.status === 'live' ? 'completed' : 'scheduled';
-    updateFixture(fixture.id, { status: nextStatus });
-    setNotice(
-      `Match #${fixture.matchNo} marked ${FIXTURE_STATUS_META[nextStatus].label.toLowerCase()}.`,
-    );
+    try {
+      await updateFixture(fixture.id, { status: nextStatus });
+      setNotice({
+        tone: 'success',
+        message: `Match #${fixture.matchNo} marked ${FIXTURE_STATUS_META[nextStatus].label.toLowerCase()}.`,
+      });
+    } catch (requestError) {
+      setNotice({
+        tone: 'danger',
+        message: requestError instanceof Error ? requestError.message : 'Unable to update match status.',
+      });
+    }
   };
 
   const openNewFixture = () => {
@@ -119,15 +134,15 @@ export default function MatchAdminScreen() {
     setNewStage('Semi-final');
     setNewTeamA(teams[0]?.name ?? '');
     setNewTeamB(teams[1]?.name ?? '');
-    setNewDate('2026-12-31');
+    setNewDate(new Date().toISOString().slice(0, 10));
     setNewTime('16:00');
-    setNewVenue('Shree Shiv Chhatrapati Sports Complex');
+    setNewVenue(tournament.primaryVenue);
     setNewCourt('Court 1');
     setNewError(null);
     setNewOpen(true);
   };
 
-  const createFixture = () => {
+  const createFixture = async () => {
     if (!newMatchNo.trim() || !newTeamA.trim() || !newTeamB.trim()) {
       setNewError('Match number, Team A and Team B are required.');
       return;
@@ -154,9 +169,16 @@ export default function MatchAdminScreen() {
       status: 'scheduled',
       tournamentId: tournament.id,
     };
-    addFixture(fixture);
-    setNotice(`Fixture #${fixture.matchNo} scheduled: ${fixture.teamA} vs ${fixture.teamB}.`);
-    setNewOpen(false);
+    try {
+      await addFixture(fixture);
+      setNotice({
+        tone: 'success',
+        message: `Fixture #${fixture.matchNo} scheduled: ${fixture.teamA} vs ${fixture.teamB}.`,
+      });
+      setNewOpen(false);
+    } catch (requestError) {
+      setNewError(requestError instanceof Error ? requestError.message : 'Unable to schedule fixture.');
+    }
   };
 
   const upcoming = fixtures.filter((fixture) => fixture.status === 'scheduled').length;
@@ -191,7 +213,7 @@ export default function MatchAdminScreen() {
           }
         />
 
-        {notice ? <Notice tone="success" title="Match operations updated" message={notice} /> : null}
+        {notice ? <Notice tone={notice.tone} title={notice.tone === 'success' ? 'Match operations updated' : 'Match operation failed'} message={notice.message} /> : null}
 
         <View className="flex-row flex-wrap gap-3">
           <StatTile label="Scheduled" value={String(upcoming)} tone="accent" />
@@ -281,7 +303,7 @@ export default function MatchAdminScreen() {
                       }
                       variant="ghost"
                       className="h-9"
-                      onPress={() => advanceStatus(fixture)}
+                      onPress={() => void advanceStatus(fixture)}
                     />
                   </View>
                 </Card>

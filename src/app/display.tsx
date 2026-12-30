@@ -7,9 +7,12 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
+import { AuthRequired } from '@/components/auth/auth-required';
 import { ScreenShell } from '@/components/ui/screen-shell';
-import { awayTeam, homeTeam, matchMeta, type MatchTeam } from '@/lib/match-data';
-import { awayScorerTeam, homeScorerTeam, matchState } from '@/lib/scorer-data';
+import { Notice } from '@/components/ui/notice';
+import { useAuth } from '@/context/auth-context';
+import { useActiveMatch } from '@/hooks/use-active-match';
+import type { MatchTeam } from '@/lib/match-data';
 
 function timeoutUsed(timeouts: string) {
   return timeouts.split('/')[0]?.trim() || '0';
@@ -107,6 +110,8 @@ function PeriodSummaryCard({ label, value }: { label: string; value: string }) {
 }
 
 export default function DisplayScreen() {
+  const { user } = useAuth();
+  const { match, isLoading, error } = useActiveMatch();
   const { height, width } = useWindowDimensions();
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -138,14 +143,32 @@ export default function DisplayScreen() {
     setIsFullscreen((current) => !current);
   };
 
-  const periodCards = [
-    { label: '1st Half', value: `${matchState.homeScore} – ${matchState.awayScore}` },
-    { label: '2nd Half', value: '0 – 0' },
-    { label: 'Extra time', value: '0 – 0' },
-    { label: 'Grand Goal', value: '–' },
-  ];
-
   const hideHeader = isFullscreen && Platform.OS !== 'web';
+
+  if (!user) return <AuthRequired title="Sign in to open the arena display" />;
+
+  if (error || !match) {
+    return (
+      <ScreenShell tone="dark">
+        <Notice
+          tone={error ? 'danger' : 'info'}
+          title={error ? 'Could not load match data' : isLoading ? 'Loading match data' : 'No match available'}
+          message={
+            error instanceof Error
+              ? error.message
+              : isLoading
+                ? 'Match details will appear when the API responds.'
+                : 'Create or schedule a match before opening the arena display.'
+          }
+        />
+      </ScreenShell>
+    );
+  }
+
+  const periodCards = match.periods.map((period) => ({
+    label: period.label,
+    value: `${period.home} – ${period.away}`,
+  }));
 
   return (
     <ScreenShell
@@ -157,7 +180,7 @@ export default function DisplayScreen() {
       <View className="gap-4">
         <View className="flex-row flex-wrap items-center justify-between gap-2">
           <Text className="text-[12px] text-foreground-secondary md:text-[14px]">
-            {matchMeta.competition} · {matchMeta.stage} · Match {matchMeta.matchNo}
+            {match.meta.competition} · {match.meta.stage} · Match {match.meta.matchNo}
           </Text>
           <Pressable
             onPress={toggleFullscreen}
@@ -177,18 +200,18 @@ export default function DisplayScreen() {
           className="flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-6"
         >
           <TeamScoreCard
-            team={homeTeam}
-            score={matchState.homeScore}
-            fouls={homeScorerTeam.fouls}
-            timeouts={homeScorerTeam.timeouts}
+            team={match.homeTeam}
+            score={match.home.score}
+            fouls={match.home.fouls}
+            timeouts={match.home.timeouts}
             minHeight={stageMinHeight}
           />
-          <MatchClock period={matchState.period} clock={matchState.clock} />
+          <MatchClock period={match.state.period} clock={match.state.clock} />
           <TeamScoreCard
-            team={awayTeam}
-            score={matchState.awayScore}
-            fouls={awayScorerTeam.fouls}
-            timeouts={awayScorerTeam.timeouts}
+            team={match.awayTeam}
+            score={match.away.score}
+            fouls={match.away.fouls}
+            timeouts={match.away.timeouts}
             minHeight={stageMinHeight}
           />
         </View>

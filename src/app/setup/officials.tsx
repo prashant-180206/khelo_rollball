@@ -7,6 +7,7 @@ import { Field } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 import { SetupStepper } from '@/components/match/setup-stepper';
 import { useTournament } from '@/context/tournament-context';
+import { useActiveMatch } from '@/hooks/use-active-match';
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
@@ -19,6 +20,9 @@ function ReviewRow({ label, value }: { label: string; value: string }) {
 
 export default function SetupOfficialsScreen() {
   const { competitionHelper } = useTournament();
+  const { match } = useActiveMatch();
+  const officialName = (role: string) =>
+    match?.officials.find((official) => official.role === role)?.name ?? '';
 
   return (
     <ScreenShell tone="light">
@@ -35,24 +39,24 @@ export default function SetupOfficialsScreen() {
             <SectionCard title="Officials">
               <View className="gap-4">
                 <View className="flex-col gap-4 lg:flex-row">
-                  <Field className="flex-1" label="Referee 1" value={competitionHelper.referee1} placeholder="Assign from match operations" required />
-                  <Field className="flex-1" label="Referee 2" value={competitionHelper.referee2} placeholder="Assign from match operations" />
+                  <Field className="flex-1" label="Referee 1" value={officialName('Referee1')} placeholder="Assign from match operations" required />
+                  <Field className="flex-1" label="Referee 2" value={officialName('Referee2')} placeholder="Assign from match operations" />
                 </View>
                 <View className="flex-col gap-4 lg:flex-row">
-                  <Field className="flex-1" label="Timekeeper" value={competitionHelper.timekeeper} placeholder="Assign from match operations" required />
-                  <Field className="flex-1" label="Scorer" value={competitionHelper.scorer} placeholder="Assign from match operations" required />
+                  <Field className="flex-1" label="Timekeeper" value={officialName('Timekeeper')} placeholder="Assign from match operations" required />
+                  <Field className="flex-1" label="Scorer" value={officialName('Scorer')} placeholder="Assign from match operations" required />
                 </View>
               </View>
             </SectionCard>
 
             <SectionCard title="Review" subtitle="Confirm before match">
               <View>
-                <ReviewRow label="Match" value={`${competitionHelper.homeTeam} vs ${competitionHelper.awayTeam}`} />
-                <ReviewRow label="Competition" value={competitionHelper.competition} />
-                <ReviewRow label="Venue" value={`${competitionHelper.venue}, ${competitionHelper.court}`} />
-                <ReviewRow label="Schedule" value={`${competitionHelper.date} · ${competitionHelper.startTime} · Match #${competitionHelper.matchNo}`} />
+                <ReviewRow label="Match" value={match ? `${match.home.name} vs ${match.away.name}` : `${competitionHelper.homeTeam} vs ${competitionHelper.awayTeam}`} />
+                <ReviewRow label="Competition" value={match?.meta.competition || competitionHelper.competition} />
+                <ReviewRow label="Venue" value={match?.meta.venue || `${competitionHelper.venue}, ${competitionHelper.court}`} />
+                <ReviewRow label="Schedule" value={match ? `${match.meta.date || 'Date TBD'} · ${match.meta.startTime || 'Time TBD'} · Match #${match.meta.matchNo}` : `${competitionHelper.date} · ${competitionHelper.startTime} · Match #${competitionHelper.matchNo}`} />
                 <ReviewRow label="Format" value={`${competitionHelper.ageGroup} · ${competitionHelper.timingLabel} · ${competitionHelper.timeoutsPerHalf} time-out(s)/half`} />
-                <ReviewRow label="Toss" value={`${competitionHelper.homeTeam} won, chose ball possession`} />
+                <ReviewRow label="Toss" value={match?.toss.wonBy ? `${match.toss.wonBy} won, chose ${match.toss.choice || 'not recorded'}` : 'Not recorded'} />
               </View>
             </SectionCard>
 

@@ -42,7 +42,7 @@ async function printHtmlOnWeb(html: string) {
   setTimeout(() => iframe.remove(), 1500);
 }
 
-export async function printScoresheet(options: ScoresheetPdfOptions = {}) {
+export async function printScoresheet(options: ScoresheetPdfOptions) {
   const html = buildScoresheetHtml(options);
   if (Platform.OS === 'web') {
     await printHtmlOnWeb(html);
@@ -51,7 +51,7 @@ export async function printScoresheet(options: ScoresheetPdfOptions = {}) {
   await Print.printAsync({ html });
 }
 
-export async function downloadScoresheetPdf(options: ScoresheetPdfOptions = {}) {
+export async function downloadScoresheetPdf(options: ScoresheetPdfOptions) {
   const html = buildScoresheetHtml(options);
   if (Platform.OS === 'web') {
     await printHtmlOnWeb(html);

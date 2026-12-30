@@ -2,18 +2,13 @@ import {
   getHalfGoals,
   getPlayerTotalGoals,
   getTeamTotals,
-  homeScoresheetTeam,
-  awayScoresheetTeam,
-  scoresheetAnnexureSubtitle,
-  scoresheetEvents,
-  scoresheetFooterTitle,
-  scoresheetMeta,
-  scoresheetSignOffs,
+  type ScoresheetData,
   type ScoresheetPlayer,
   type ScoresheetTeam,
 } from '@/lib/scoresheet-data';
 
 export type ScoresheetPdfOptions = {
+  data: ScoresheetData;
   signedIds?: string[];
   locked?: boolean;
 };
@@ -25,10 +20,6 @@ const escapeHtml = (value: string | number) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-
-function getDefaultSignedIds() {
-  return scoresheetSignOffs.filter((item) => item.initiallySigned).map((item) => item.id);
-}
 
 function renderTags(player: ScoresheetPlayer) {
   if (player.tags.length === 0) return '';
@@ -201,8 +192,8 @@ function renderStatsTable(team: ScoresheetTeam) {
     </div>`;
 }
 
-function renderEventLog() {
-  const rows = scoresheetEvents
+function renderEventLog(events: ScoresheetData['events']) {
+  const rows = events
     .map(
       (event, index) => `
         <tr>
@@ -243,36 +234,38 @@ function renderEventLog() {
     </div>`;
 }
 
-export function buildScoresheetHtml(options: ScoresheetPdfOptions = {}): string {
-  const signedIds = options.signedIds ?? getDefaultSignedIds();
+export function buildScoresheetHtml(options: ScoresheetPdfOptions): string {
+  const { data } = options;
+  const signedIds = options.signedIds ?? data.signoffs.filter((item) => item.initiallySigned).map((item) => item.id);
   const signedSet = new Set(signedIds);
   const locked = Boolean(options.locked);
-  const signedCount = scoresheetSignOffs.filter((item) => signedSet.has(item.id)).length;
-  const homeTotals = getTeamTotals(homeScoresheetTeam);
-  const awayTotals = getTeamTotals(awayScoresheetTeam);
-  const signatureSlot = (id: string) => {
-    const item = scoresheetSignOffs.find((entry) => entry.id === id);
-    return item ? { item, signed: signedSet.has(id) } : null;
+  const signedCount = data.signoffs.filter((item) => signedSet.has(item.id)).length;
+  const [homeTeam, awayTeam] = data.teams;
+  const homeTotals = getTeamTotals(homeTeam);
+  const awayTotals = getTeamTotals(awayTeam);
+  const signatureSlot = (code: string) => {
+    const item = data.signoffs.find((entry) => entry.code === code);
+    return item ? { item, signed: signedSet.has(item.id) } : null;
   };
-  const refereeSlots = ['referee1', 'referee2', 'line1', 'line2']
+  const refereeSlots = ['Referee1', 'Referee2', 'LineReferee1', 'LineReferee2']
     .map(signatureSlot)
     .filter((slot): slot is NonNullable<typeof slot> => Boolean(slot));
-  const tableSlots = ['table1', 'table2']
+  const tableSlots = ['TableOfficial1', 'TableOfficial2']
     .map(signatureSlot)
     .filter((slot): slot is NonNullable<typeof slot> => Boolean(slot));
-  const commissionerSlot = signatureSlot('commissioner');
-  const captainASlot = signatureSlot('captainA');
-  const captainBSlot = signatureSlot('captainB');
+  const commissionerSlot = signatureSlot('MatchCommissioner');
+  const captainASlot = signatureSlot('CaptainA');
+  const captainBSlot = signatureSlot('CaptainB');
   const statusText = locked
     ? 'Verified & locked'
-    : `${signedCount} of ${scoresheetSignOffs.length} signatures · Awaiting sign-off`;
+    : `${signedCount} of ${data.signoffs.length} signatures · Awaiting sign-off`;
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${escapeHtml(scoresheetMeta.matchCode)} — Roll Ball Score Sheet</title>
+<title>${escapeHtml(data.meta.matchCode)} — Roll Ball Score Sheet</title>
 <style>
   @page { size: A4 portrait; margin: 0; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -445,22 +438,22 @@ export function buildScoresheetHtml(options: ScoresheetPdfOptions = {}): string 
 
     <div class="meta-row">
       <span class="label">Name of the Championship:</span>
-      <span class="value">${escapeHtml(scoresheetMeta.competitionLabel)}</span>
+      <span class="value">${escapeHtml(data.meta.competitionLabel)}</span>
     </div>
     <div class="meta-row">
       <span class="label">Venue:</span>
-      <span class="value">${escapeHtml(scoresheetMeta.venue)}</span>
+      <span class="value">${escapeHtml(data.meta.venue)}</span>
     </div>
     <div class="meta-cols">
-      <div><span class="label">Match No.:</span><span class="value">${escapeHtml(scoresheetMeta.matchCode)}</span></div>
-      <div><span class="label">Date:</span><span class="value">${escapeHtml(scoresheetMeta.dateLabel)}</span></div>
-      <div><span class="label">Time:</span><span class="value">${escapeHtml(scoresheetMeta.startTime)}</span></div>
-      <div><span class="label">Age Group:</span><span class="value">${escapeHtml(scoresheetMeta.ageGroup)}</span></div>
-      <div><span class="label">Toss won by:</span><span class="value">${escapeHtml(scoresheetMeta.toss)}</span></div>
+      <div><span class="label">Match No.:</span><span class="value">${escapeHtml(data.meta.matchCode)}</span></div>
+      <div><span class="label">Date:</span><span class="value">${escapeHtml(data.meta.dateLabel)}</span></div>
+      <div><span class="label">Time:</span><span class="value">${escapeHtml(data.meta.startTime)}</span></div>
+      <div><span class="label">Age Group:</span><span class="value">${escapeHtml(data.meta.ageGroup)}</span></div>
+      <div><span class="label">Toss won by:</span><span class="value">${escapeHtml(data.meta.toss)}</span></div>
     </div>
 
-    ${renderTeamTable(homeScoresheetTeam)}
-    ${renderTeamTable(awayScoresheetTeam)}
+    ${renderTeamTable(homeTeam)}
+    ${renderTeamTable(awayTeam)}
 
     <div class="score-grid">
       <div class="score-row">
@@ -519,7 +512,7 @@ export function buildScoresheetHtml(options: ScoresheetPdfOptions = {}): string 
           .join('')}
         <div class="winner-box">
           <div class="label">Match won by</div>
-          <div class="value">${escapeHtml(scoresheetMeta.winner)}</div>
+          <div class="value">${escapeHtml(data.meta.winner)}</div>
         </div>
         <div class="grand-goal">
           <span class="label">Grand goal</span>
@@ -533,7 +526,7 @@ export function buildScoresheetHtml(options: ScoresheetPdfOptions = {}): string 
     </div>
 
     <div class="sheet-footer">
-      <span>${escapeHtml(scoresheetFooterTitle)}</span>
+      <span>${escapeHtml(data.footerTitle)}</span>
       <span class="status">${escapeHtml(statusText)}</span>
       <span>Page 1 of 2</span>
     </div>
@@ -541,14 +534,14 @@ export function buildScoresheetHtml(options: ScoresheetPdfOptions = {}): string 
 
   <section class="page">
     <div class="annex-title">Annexure: player statistics and disciplinary record</div>
-    <div class="annex-sub">${escapeHtml(scoresheetAnnexureSubtitle)}</div>
+    <div class="annex-sub">${escapeHtml(data.annexureSubtitle)}</div>
 
-    ${renderStatsTable(homeScoresheetTeam)}
-    ${renderStatsTable(awayScoresheetTeam)}
-    ${renderEventLog()}
+    ${renderStatsTable(homeTeam)}
+    ${renderStatsTable(awayTeam)}
+    ${renderEventLog(data.events)}
 
     <div class="sheet-footer">
-      <span>${escapeHtml(scoresheetFooterTitle)}</span>
+      <span>${escapeHtml(data.footerTitle)}</span>
       <span>Page 2 of 2</span>
     </div>
   </section>

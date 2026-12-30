@@ -23,20 +23,6 @@ export type SetupStep = {
   route: string;
 };
 
-export const matchMeta: MatchMeta = {
-  competition: 'National Roll Ball Championship 2026',
-  venue: 'Shree Shiv Chhatrapati Sports Complex, Pune',
-  matchNo: '14',
-  date: '2026-12-18',
-  startTime: '16:00',
-  category: 'Men',
-  ageGroup: 'Senior (Above 17)',
-  stage: 'Semi-final',
-};
-
-export const homeTeam: MatchTeam = { name: 'Maharashtra', short: 'MAH', color: '#2563eb' };
-export const awayTeam: MatchTeam = { name: 'Karnataka', short: 'KAR', color: '#dc2626' };
-
 export const setupSteps: SetupStep[] = [
   {
     id: 'details',

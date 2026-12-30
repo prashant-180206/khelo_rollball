@@ -282,12 +282,11 @@ export type Fixture = {
   };
   status: 'scheduled' | 'live' | 'completed';
   tournamentId?: string;
+  teamAId?: string;
+  teamBId?: string;
+  venueId?: string;
+  courtId?: string;
 };
-
-export const DEMO_PASSWORD = 'rollball';
-export const CURRENT_DATE = '2026-12-30';
-export const EVENT_NAME = 'National Roll Ball Championship 2026';
-export const EVENT_VENUE = 'Shree Shiv Chhatrapati Sports Complex, Pune';
 
 export const DEMO_TEAMS: TeamInfo[] = [
   {

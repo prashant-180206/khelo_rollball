@@ -38,7 +38,10 @@ import type {
   UpdatePlayerStatusParams
 } from '../../models';
 
+import { apiClient } from '../../../client';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -114,23 +117,16 @@ export const getListTeamsUrl = (params?: ListTeamsParams,) => {
 /**
  * @summary List Teams
  */
-export const listTeams = async (params?: ListTeamsParams, options?: RequestInit): Promise<listTeamsResponse> => {
+export const listTeams = async (params?: ListTeamsParams, options?: Parameters<typeof apiClient>[1]): Promise<listTeamsResponse> => {
 
-  const res = await fetch(getListTeamsUrl(params),
+  return apiClient<listTeamsResponse>(getListTeamsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listTeamsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listTeamsResponse
-}
+);}
 
 
 
@@ -144,16 +140,16 @@ export const getListTeamsQueryKey = (params?: ListTeamsParams,) => {
     }
 
 
-export const getListTeamsQueryOptions = <TData = Awaited<ReturnType<typeof listTeams>>, TError = HTTPValidationError>(params?: ListTeamsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeams>>, TError, TData>>, fetch?: RequestInit}
+export const getListTeamsQueryOptions = <TData = Awaited<ReturnType<typeof listTeams>>, TError = HTTPValidationError>(params?: ListTeamsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeams>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListTeamsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTeams>>> = ({ signal }) => listTeams(params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTeams>>> = ({ signal }) => listTeams(params, { signal, ...requestOptions });
 
 
 
@@ -174,7 +170,7 @@ export function useListTeams<TData = Awaited<ReturnType<typeof listTeams>>, TErr
           TError,
           Awaited<ReturnType<typeof listTeams>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeams>>, TError> }
 /** @summary List Teams */
@@ -185,17 +181,17 @@ export function useListTeams<TData = Awaited<ReturnType<typeof listTeams>>, TErr
           TError,
           Awaited<ReturnType<typeof listTeams>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeams>>, TError> }
 /** @summary List Teams */
 export function useListTeams<TData = Awaited<ReturnType<typeof listTeams>>, TError = HTTPValidationError>(
- params?: ListTeamsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeams>>, TError, TData>>, fetch?: RequestInit}
+ params?: ListTeamsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeams>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeams>>, TError> }
 /** @summary List Teams */
 export function useListTeams<TData = Awaited<ReturnType<typeof listTeams>>, TError = HTTPValidationError>(
- params?: ListTeamsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeams>>, TError, TData>>, fetch?: RequestInit}
+ params?: ListTeamsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeams>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeams>>, TError> } {
 
@@ -241,23 +237,16 @@ export const getCreateTeamUrl = () => {
 /**
  * @summary Create Team
  */
-export const createTeam = async (teamCreate: TeamCreate, options?: RequestInit): Promise<createTeamResponse> => {
+export const createTeam = async (teamCreate: TeamCreate, options?: Parameters<typeof apiClient>[1]): Promise<createTeamResponse> => {
 
-  const res = await fetch(getCreateTeamUrl(),
+  return apiClient<createTeamResponse>(getCreateTeamUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(teamCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createTeamResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createTeamResponse
-}
+);}
 
 
 
@@ -266,15 +255,15 @@ export const createTeam = async (teamCreate: TeamCreate, options?: RequestInit):
 export const getCreateTeamMutationKey = () => ['createTeam'] as const;
 
 export const getCreateTeamMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTeam>>, TError,CreateTeamMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTeam>>, TError,CreateTeamMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createTeam>>, TError,CreateTeamMutationVariables, TContext> => {
 
 const mutationKey = getCreateTeamMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -282,7 +271,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTeam>>, CreateTeamMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  createTeam(data,fetchOptions)
+          return  createTeam(data,requestOptions)
         }
 
 
@@ -299,7 +288,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Create Team */
 export const useCreateTeam = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTeam>>, TError,CreateTeamMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTeam>>, TError,CreateTeamMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createTeam>>,
         TError,
@@ -338,23 +327,16 @@ export const getGetTeamUrl = (teamId: string,) => {
 /**
  * @summary Get Team
  */
-export const getTeam = async (teamId: string, options?: RequestInit): Promise<getTeamResponse> => {
+export const getTeam = async (teamId: string, options?: Parameters<typeof apiClient>[1]): Promise<getTeamResponse> => {
 
-  const res = await fetch(getGetTeamUrl(teamId),
+  return apiClient<getTeamResponse>(getGetTeamUrl(teamId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getTeamResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getTeamResponse
-}
+);}
 
 
 
@@ -368,16 +350,16 @@ export const getGetTeamQueryKey = (teamId: string,) => {
     }
 
 
-export const getGetTeamQueryOptions = <TData = Awaited<ReturnType<typeof getTeam>>, TError = HTTPValidationError>(teamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>>, fetch?: RequestInit}
+export const getGetTeamQueryOptions = <TData = Awaited<ReturnType<typeof getTeam>>, TError = HTTPValidationError>(teamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetTeamQueryKey(teamId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTeam>>> = ({ signal }) => getTeam(teamId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTeam>>> = ({ signal }) => getTeam(teamId, { signal, ...requestOptions });
 
 
 
@@ -398,7 +380,7 @@ export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError =
           TError,
           Awaited<ReturnType<typeof getTeam>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError> }
 /** @summary Get Team */
@@ -409,17 +391,17 @@ export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError =
           TError,
           Awaited<ReturnType<typeof getTeam>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError> }
 /** @summary Get Team */
 export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError = HTTPValidationError>(
- teamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>>, fetch?: RequestInit}
+ teamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError> }
 /** @summary Get Team */
 export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError = HTTPValidationError>(
- teamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>>, fetch?: RequestInit}
+ teamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeam>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTeam>>, TError> } {
 
@@ -466,23 +448,16 @@ export const getUpdateTeamUrl = (teamId: string,) => {
  * @summary Update Team
  */
 export const updateTeam = async (teamId: string,
-    teamUpdate: TeamUpdate, options?: RequestInit): Promise<updateTeamResponse> => {
+    teamUpdate: TeamUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updateTeamResponse> => {
 
-  const res = await fetch(getUpdateTeamUrl(teamId),
+  return apiClient<updateTeamResponse>(getUpdateTeamUrl(teamId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(teamUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateTeamResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateTeamResponse
-}
+);}
 
 
 
@@ -491,15 +466,15 @@ export const updateTeam = async (teamId: string,
 export const getUpdateTeamMutationKey = () => ['updateTeam'] as const;
 
 export const getUpdateTeamMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTeam>>, TError,UpdateTeamMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTeam>>, TError,UpdateTeamMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateTeam>>, TError,UpdateTeamMutationVariables, TContext> => {
 
 const mutationKey = getUpdateTeamMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -507,7 +482,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTeam>>, UpdateTeamMutationVariables> = (props) => {
           const {teamId,data} = props ?? {};
 
-          return  updateTeam(teamId,data,fetchOptions)
+          return  updateTeam(teamId,data,requestOptions)
         }
 
 
@@ -524,7 +499,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Team */
 export const useUpdateTeam = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTeam>>, TError,UpdateTeamMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTeam>>, TError,UpdateTeamMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateTeam>>,
         TError,
@@ -563,23 +538,16 @@ export const getDeactivateTeamUrl = (teamId: string,) => {
 /**
  * @summary Deactivate Team
  */
-export const deactivateTeam = async (teamId: string, options?: RequestInit): Promise<deactivateTeamResponse> => {
+export const deactivateTeam = async (teamId: string, options?: Parameters<typeof apiClient>[1]): Promise<deactivateTeamResponse> => {
 
-  const res = await fetch(getDeactivateTeamUrl(teamId),
+  return apiClient<deactivateTeamResponse>(getDeactivateTeamUrl(teamId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deactivateTeamResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as deactivateTeamResponse
-}
+);}
 
 
 
@@ -588,15 +556,15 @@ export const deactivateTeam = async (teamId: string, options?: RequestInit): Pro
 export const getDeactivateTeamMutationKey = () => ['deactivateTeam'] as const;
 
 export const getDeactivateTeamMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateTeam>>, TError,DeactivateTeamMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateTeam>>, TError,DeactivateTeamMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deactivateTeam>>, TError,DeactivateTeamMutationVariables, TContext> => {
 
 const mutationKey = getDeactivateTeamMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -604,7 +572,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deactivateTeam>>, DeactivateTeamMutationVariables> = (props) => {
           const {teamId} = props ?? {};
 
-          return  deactivateTeam(teamId,fetchOptions)
+          return  deactivateTeam(teamId,requestOptions)
         }
 
 
@@ -621,7 +589,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Deactivate Team */
 export const useDeactivateTeam = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateTeam>>, TError,DeactivateTeamMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateTeam>>, TError,DeactivateTeamMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deactivateTeam>>,
         TError,
@@ -660,23 +628,16 @@ export const getListTeamReviewsUrl = (teamId: string,) => {
 /**
  * @summary List Team Reviews
  */
-export const listTeamReviews = async (teamId: string, options?: RequestInit): Promise<listTeamReviewsResponse> => {
+export const listTeamReviews = async (teamId: string, options?: Parameters<typeof apiClient>[1]): Promise<listTeamReviewsResponse> => {
 
-  const res = await fetch(getListTeamReviewsUrl(teamId),
+  return apiClient<listTeamReviewsResponse>(getListTeamReviewsUrl(teamId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listTeamReviewsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listTeamReviewsResponse
-}
+);}
 
 
 
@@ -690,16 +651,16 @@ export const getListTeamReviewsQueryKey = (teamId: string,) => {
     }
 
 
-export const getListTeamReviewsQueryOptions = <TData = Awaited<ReturnType<typeof listTeamReviews>>, TError = HTTPValidationError>(teamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamReviews>>, TError, TData>>, fetch?: RequestInit}
+export const getListTeamReviewsQueryOptions = <TData = Awaited<ReturnType<typeof listTeamReviews>>, TError = HTTPValidationError>(teamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamReviews>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListTeamReviewsQueryKey(teamId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTeamReviews>>> = ({ signal }) => listTeamReviews(teamId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTeamReviews>>> = ({ signal }) => listTeamReviews(teamId, { signal, ...requestOptions });
 
 
 
@@ -720,7 +681,7 @@ export function useListTeamReviews<TData = Awaited<ReturnType<typeof listTeamRev
           TError,
           Awaited<ReturnType<typeof listTeamReviews>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamReviews>>, TError> }
 /** @summary List Team Reviews */
@@ -731,17 +692,17 @@ export function useListTeamReviews<TData = Awaited<ReturnType<typeof listTeamRev
           TError,
           Awaited<ReturnType<typeof listTeamReviews>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamReviews>>, TError> }
 /** @summary List Team Reviews */
 export function useListTeamReviews<TData = Awaited<ReturnType<typeof listTeamReviews>>, TError = HTTPValidationError>(
- teamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamReviews>>, TError, TData>>, fetch?: RequestInit}
+ teamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamReviews>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamReviews>>, TError> }
 /** @summary List Team Reviews */
 export function useListTeamReviews<TData = Awaited<ReturnType<typeof listTeamReviews>>, TError = HTTPValidationError>(
- teamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamReviews>>, TError, TData>>, fetch?: RequestInit}
+ teamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamReviews>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamReviews>>, TError> } {
 
@@ -788,23 +749,16 @@ export const getReviewTeamUrl = (teamId: string,) => {
  * @summary Review Team
  */
 export const reviewTeam = async (teamId: string,
-    teamReviewCreate: TeamReviewCreate, options?: RequestInit): Promise<reviewTeamResponse> => {
+    teamReviewCreate: TeamReviewCreate, options?: Parameters<typeof apiClient>[1]): Promise<reviewTeamResponse> => {
 
-  const res = await fetch(getReviewTeamUrl(teamId),
+  return apiClient<reviewTeamResponse>(getReviewTeamUrl(teamId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(teamReviewCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: reviewTeamResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as reviewTeamResponse
-}
+);}
 
 
 
@@ -813,15 +767,15 @@ export const reviewTeam = async (teamId: string,
 export const getReviewTeamMutationKey = () => ['reviewTeam'] as const;
 
 export const getReviewTeamMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewTeam>>, TError,ReviewTeamMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewTeam>>, TError,ReviewTeamMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof reviewTeam>>, TError,ReviewTeamMutationVariables, TContext> => {
 
 const mutationKey = getReviewTeamMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -829,7 +783,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewTeam>>, ReviewTeamMutationVariables> = (props) => {
           const {teamId,data} = props ?? {};
 
-          return  reviewTeam(teamId,data,fetchOptions)
+          return  reviewTeam(teamId,data,requestOptions)
         }
 
 
@@ -846,7 +800,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Review Team */
 export const useReviewTeam = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewTeam>>, TError,ReviewTeamMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewTeam>>, TError,ReviewTeamMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reviewTeam>>,
         TError,
@@ -892,23 +846,16 @@ export const getListAllPlayersUrl = (params?: ListAllPlayersParams,) => {
 /**
  * @summary List All Players
  */
-export const listAllPlayers = async (params?: ListAllPlayersParams, options?: RequestInit): Promise<listAllPlayersResponse> => {
+export const listAllPlayers = async (params?: ListAllPlayersParams, options?: Parameters<typeof apiClient>[1]): Promise<listAllPlayersResponse> => {
 
-  const res = await fetch(getListAllPlayersUrl(params),
+  return apiClient<listAllPlayersResponse>(getListAllPlayersUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listAllPlayersResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listAllPlayersResponse
-}
+);}
 
 
 
@@ -922,16 +869,16 @@ export const getListAllPlayersQueryKey = (params?: ListAllPlayersParams,) => {
     }
 
 
-export const getListAllPlayersQueryOptions = <TData = Awaited<ReturnType<typeof listAllPlayers>>, TError = HTTPValidationError>(params?: ListAllPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAllPlayers>>, TError, TData>>, fetch?: RequestInit}
+export const getListAllPlayersQueryOptions = <TData = Awaited<ReturnType<typeof listAllPlayers>>, TError = HTTPValidationError>(params?: ListAllPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAllPlayers>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListAllPlayersQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAllPlayers>>> = ({ signal }) => listAllPlayers(params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAllPlayers>>> = ({ signal }) => listAllPlayers(params, { signal, ...requestOptions });
 
 
 
@@ -952,7 +899,7 @@ export function useListAllPlayers<TData = Awaited<ReturnType<typeof listAllPlaye
           TError,
           Awaited<ReturnType<typeof listAllPlayers>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllPlayers>>, TError> }
 /** @summary List All Players */
@@ -963,17 +910,17 @@ export function useListAllPlayers<TData = Awaited<ReturnType<typeof listAllPlaye
           TError,
           Awaited<ReturnType<typeof listAllPlayers>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllPlayers>>, TError> }
 /** @summary List All Players */
 export function useListAllPlayers<TData = Awaited<ReturnType<typeof listAllPlayers>>, TError = HTTPValidationError>(
- params?: ListAllPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAllPlayers>>, TError, TData>>, fetch?: RequestInit}
+ params?: ListAllPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAllPlayers>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllPlayers>>, TError> }
 /** @summary List All Players */
 export function useListAllPlayers<TData = Awaited<ReturnType<typeof listAllPlayers>>, TError = HTTPValidationError>(
- params?: ListAllPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAllPlayers>>, TError, TData>>, fetch?: RequestInit}
+ params?: ListAllPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAllPlayers>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllPlayers>>, TError> } {
 
@@ -1028,23 +975,16 @@ export const getListTeamPlayersUrl = (teamId: string,
  * @summary List Team Players
  */
 export const listTeamPlayers = async (teamId: string,
-    params?: ListTeamPlayersParams, options?: RequestInit): Promise<listTeamPlayersResponse> => {
+    params?: ListTeamPlayersParams, options?: Parameters<typeof apiClient>[1]): Promise<listTeamPlayersResponse> => {
 
-  const res = await fetch(getListTeamPlayersUrl(teamId,params),
+  return apiClient<listTeamPlayersResponse>(getListTeamPlayersUrl(teamId,params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listTeamPlayersResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listTeamPlayersResponse
-}
+);}
 
 
 
@@ -1060,16 +1000,16 @@ export const getListTeamPlayersQueryKey = (teamId: string,
 
 
 export const getListTeamPlayersQueryOptions = <TData = Awaited<ReturnType<typeof listTeamPlayers>>, TError = HTTPValidationError>(teamId: string,
-    params?: ListTeamPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamPlayers>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListTeamPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamPlayers>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListTeamPlayersQueryKey(teamId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTeamPlayers>>> = ({ signal }) => listTeamPlayers(teamId,params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTeamPlayers>>> = ({ signal }) => listTeamPlayers(teamId,params, { signal, ...requestOptions });
 
 
 
@@ -1091,7 +1031,7 @@ export function useListTeamPlayers<TData = Awaited<ReturnType<typeof listTeamPla
           TError,
           Awaited<ReturnType<typeof listTeamPlayers>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamPlayers>>, TError> }
 /** @summary List Team Players */
@@ -1103,19 +1043,19 @@ export function useListTeamPlayers<TData = Awaited<ReturnType<typeof listTeamPla
           TError,
           Awaited<ReturnType<typeof listTeamPlayers>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamPlayers>>, TError> }
 /** @summary List Team Players */
 export function useListTeamPlayers<TData = Awaited<ReturnType<typeof listTeamPlayers>>, TError = HTTPValidationError>(
  teamId: string,
-    params?: ListTeamPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamPlayers>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListTeamPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamPlayers>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamPlayers>>, TError> }
 /** @summary List Team Players */
 export function useListTeamPlayers<TData = Awaited<ReturnType<typeof listTeamPlayers>>, TError = HTTPValidationError>(
  teamId: string,
-    params?: ListTeamPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamPlayers>>, TError, TData>>, fetch?: RequestInit}
+    params?: ListTeamPlayersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamPlayers>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTeamPlayers>>, TError> } {
 
@@ -1162,23 +1102,16 @@ export const getRegisterPlayerUrl = (teamId: string,) => {
  * @summary Register Player
  */
 export const registerPlayer = async (teamId: string,
-    playerCreate: PlayerCreate, options?: RequestInit): Promise<registerPlayerResponse> => {
+    playerCreate: PlayerCreate, options?: Parameters<typeof apiClient>[1]): Promise<registerPlayerResponse> => {
 
-  const res = await fetch(getRegisterPlayerUrl(teamId),
+  return apiClient<registerPlayerResponse>(getRegisterPlayerUrl(teamId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(playerCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: registerPlayerResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as registerPlayerResponse
-}
+);}
 
 
 
@@ -1187,15 +1120,15 @@ export const registerPlayer = async (teamId: string,
 export const getRegisterPlayerMutationKey = () => ['registerPlayer'] as const;
 
 export const getRegisterPlayerMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerPlayer>>, TError,RegisterPlayerMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerPlayer>>, TError,RegisterPlayerMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof registerPlayer>>, TError,RegisterPlayerMutationVariables, TContext> => {
 
 const mutationKey = getRegisterPlayerMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1203,7 +1136,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerPlayer>>, RegisterPlayerMutationVariables> = (props) => {
           const {teamId,data} = props ?? {};
 
-          return  registerPlayer(teamId,data,fetchOptions)
+          return  registerPlayer(teamId,data,requestOptions)
         }
 
 
@@ -1220,7 +1153,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Register Player */
 export const useRegisterPlayer = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerPlayer>>, TError,RegisterPlayerMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerPlayer>>, TError,RegisterPlayerMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof registerPlayer>>,
         TError,
@@ -1261,23 +1194,16 @@ export const getGetPlayerUrl = (teamId: string,
  * @summary Get Player
  */
 export const getPlayer = async (teamId: string,
-    playerId: string, options?: RequestInit): Promise<getPlayerResponse> => {
+    playerId: string, options?: Parameters<typeof apiClient>[1]): Promise<getPlayerResponse> => {
 
-  const res = await fetch(getGetPlayerUrl(teamId,playerId),
+  return apiClient<getPlayerResponse>(getGetPlayerUrl(teamId,playerId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getPlayerResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getPlayerResponse
-}
+);}
 
 
 
@@ -1293,16 +1219,16 @@ export const getGetPlayerQueryKey = (teamId: string,
 
 
 export const getGetPlayerQueryOptions = <TData = Awaited<ReturnType<typeof getPlayer>>, TError = HTTPValidationError>(teamId: string,
-    playerId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayer>>, TError, TData>>, fetch?: RequestInit}
+    playerId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayer>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetPlayerQueryKey(teamId,playerId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlayer>>> = ({ signal }) => getPlayer(teamId,playerId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlayer>>> = ({ signal }) => getPlayer(teamId,playerId, { signal, ...requestOptions });
 
 
 
@@ -1324,7 +1250,7 @@ export function useGetPlayer<TData = Awaited<ReturnType<typeof getPlayer>>, TErr
           TError,
           Awaited<ReturnType<typeof getPlayer>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlayer>>, TError> }
 /** @summary Get Player */
@@ -1336,19 +1262,19 @@ export function useGetPlayer<TData = Awaited<ReturnType<typeof getPlayer>>, TErr
           TError,
           Awaited<ReturnType<typeof getPlayer>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlayer>>, TError> }
 /** @summary Get Player */
 export function useGetPlayer<TData = Awaited<ReturnType<typeof getPlayer>>, TError = HTTPValidationError>(
  teamId: string,
-    playerId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayer>>, TError, TData>>, fetch?: RequestInit}
+    playerId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayer>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlayer>>, TError> }
 /** @summary Get Player */
 export function useGetPlayer<TData = Awaited<ReturnType<typeof getPlayer>>, TError = HTTPValidationError>(
  teamId: string,
-    playerId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayer>>, TError, TData>>, fetch?: RequestInit}
+    playerId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayer>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlayer>>, TError> } {
 
@@ -1397,23 +1323,16 @@ export const getUpdatePlayerUrl = (teamId: string,
  */
 export const updatePlayer = async (teamId: string,
     playerId: string,
-    playerUpdate: PlayerUpdate, options?: RequestInit): Promise<updatePlayerResponse> => {
+    playerUpdate: PlayerUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updatePlayerResponse> => {
 
-  const res = await fetch(getUpdatePlayerUrl(teamId,playerId),
+  return apiClient<updatePlayerResponse>(getUpdatePlayerUrl(teamId,playerId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(playerUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updatePlayerResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updatePlayerResponse
-}
+);}
 
 
 
@@ -1422,15 +1341,15 @@ export const updatePlayer = async (teamId: string,
 export const getUpdatePlayerMutationKey = () => ['updatePlayer'] as const;
 
 export const getUpdatePlayerMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayer>>, TError,UpdatePlayerMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayer>>, TError,UpdatePlayerMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updatePlayer>>, TError,UpdatePlayerMutationVariables, TContext> => {
 
 const mutationKey = getUpdatePlayerMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1438,7 +1357,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePlayer>>, UpdatePlayerMutationVariables> = (props) => {
           const {teamId,playerId,data} = props ?? {};
 
-          return  updatePlayer(teamId,playerId,data,fetchOptions)
+          return  updatePlayer(teamId,playerId,data,requestOptions)
         }
 
 
@@ -1455,7 +1374,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Player */
 export const useUpdatePlayer = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayer>>, TError,UpdatePlayerMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayer>>, TError,UpdatePlayerMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updatePlayer>>,
         TError,
@@ -1496,23 +1415,16 @@ export const getRemovePlayerUrl = (teamId: string,
  * @summary Remove Player
  */
 export const removePlayer = async (teamId: string,
-    playerId: string, options?: RequestInit): Promise<removePlayerResponse> => {
+    playerId: string, options?: Parameters<typeof apiClient>[1]): Promise<removePlayerResponse> => {
 
-  const res = await fetch(getRemovePlayerUrl(teamId,playerId),
+  return apiClient<removePlayerResponse>(getRemovePlayerUrl(teamId,playerId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: removePlayerResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as removePlayerResponse
-}
+);}
 
 
 
@@ -1521,15 +1433,15 @@ export const removePlayer = async (teamId: string,
 export const getRemovePlayerMutationKey = () => ['removePlayer'] as const;
 
 export const getRemovePlayerMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removePlayer>>, TError,RemovePlayerMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removePlayer>>, TError,RemovePlayerMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof removePlayer>>, TError,RemovePlayerMutationVariables, TContext> => {
 
 const mutationKey = getRemovePlayerMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1537,7 +1449,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof removePlayer>>, RemovePlayerMutationVariables> = (props) => {
           const {teamId,playerId} = props ?? {};
 
-          return  removePlayer(teamId,playerId,fetchOptions)
+          return  removePlayer(teamId,playerId,requestOptions)
         }
 
 
@@ -1554,7 +1466,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Remove Player */
 export const useRemovePlayer = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removePlayer>>, TError,RemovePlayerMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removePlayer>>, TError,RemovePlayerMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removePlayer>>,
         TError,
@@ -1604,23 +1516,16 @@ export const getMakeCaptainUrl = (teamId: string,
  */
 export const makeCaptain = async (teamId: string,
     playerId: string,
-    params?: MakeCaptainParams, options?: RequestInit): Promise<makeCaptainResponse> => {
+    params?: MakeCaptainParams, options?: Parameters<typeof apiClient>[1]): Promise<makeCaptainResponse> => {
 
-  const res = await fetch(getMakeCaptainUrl(teamId,playerId,params),
+  return apiClient<makeCaptainResponse>(getMakeCaptainUrl(teamId,playerId,params),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: makeCaptainResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as makeCaptainResponse
-}
+);}
 
 
 
@@ -1629,15 +1534,15 @@ export const makeCaptain = async (teamId: string,
 export const getMakeCaptainMutationKey = () => ['makeCaptain'] as const;
 
 export const getMakeCaptainMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof makeCaptain>>, TError,MakeCaptainMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof makeCaptain>>, TError,MakeCaptainMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof makeCaptain>>, TError,MakeCaptainMutationVariables, TContext> => {
 
 const mutationKey = getMakeCaptainMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1645,7 +1550,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof makeCaptain>>, MakeCaptainMutationVariables> = (props) => {
           const {teamId,playerId,params} = props ?? {};
 
-          return  makeCaptain(teamId,playerId,params,fetchOptions)
+          return  makeCaptain(teamId,playerId,params,requestOptions)
         }
 
 
@@ -1662,7 +1567,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Make Captain */
 export const useMakeCaptain = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof makeCaptain>>, TError,MakeCaptainMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof makeCaptain>>, TError,MakeCaptainMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof makeCaptain>>,
         TError,
@@ -1712,23 +1617,16 @@ export const getUpdatePlayerStatusUrl = (teamId: string,
  */
 export const updatePlayerStatus = async (teamId: string,
     playerId: string,
-    params: UpdatePlayerStatusParams, options?: RequestInit): Promise<updatePlayerStatusResponse> => {
+    params: UpdatePlayerStatusParams, options?: Parameters<typeof apiClient>[1]): Promise<updatePlayerStatusResponse> => {
 
-  const res = await fetch(getUpdatePlayerStatusUrl(teamId,playerId,params),
+  return apiClient<updatePlayerStatusResponse>(getUpdatePlayerStatusUrl(teamId,playerId,params),
   {
     ...options,
     method: 'POST'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updatePlayerStatusResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updatePlayerStatusResponse
-}
+);}
 
 
 
@@ -1737,15 +1635,15 @@ export const updatePlayerStatus = async (teamId: string,
 export const getUpdatePlayerStatusMutationKey = () => ['updatePlayerStatus'] as const;
 
 export const getUpdatePlayerStatusMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayerStatus>>, TError,UpdatePlayerStatusMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayerStatus>>, TError,UpdatePlayerStatusMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updatePlayerStatus>>, TError,UpdatePlayerStatusMutationVariables, TContext> => {
 
 const mutationKey = getUpdatePlayerStatusMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1753,7 +1651,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePlayerStatus>>, UpdatePlayerStatusMutationVariables> = (props) => {
           const {teamId,playerId,params} = props ?? {};
 
-          return  updatePlayerStatus(teamId,playerId,params,fetchOptions)
+          return  updatePlayerStatus(teamId,playerId,params,requestOptions)
         }
 
 
@@ -1770,7 +1668,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Player Status */
 export const useUpdatePlayerStatus = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayerStatus>>, TError,UpdatePlayerStatusMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayerStatus>>, TError,UpdatePlayerStatusMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updatePlayerStatus>>,
         TError,

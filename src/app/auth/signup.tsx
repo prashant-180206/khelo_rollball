@@ -115,12 +115,12 @@ export default function SignupScreen() {
     setStep((current) => Math.max(1, current - 1));
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!agreed) {
       setError('Accept the competition registration declaration to submit.');
       return;
     }
-    const result = signupTeamAdmin({
+    const result = await signupTeamAdmin({
       name,
       email,
       phone,

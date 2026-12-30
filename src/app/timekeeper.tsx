@@ -1,19 +1,12 @@
 import { Text, View } from 'react-native';
 
-import { awayTeam, homeTeam, matchMeta } from '@/lib/match-data';
+import { AuthRequired } from '@/components/auth/auth-required';
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-
-const periods = [
-  { label: '1st Half', sub: '25 min', active: true },
-  { label: 'Half-time', sub: '10 min' },
-  { label: '2nd Half', sub: '25 min' },
-  { label: 'Extra time 1', sub: '5 min, if tied' },
-  { label: 'Extra time 2', sub: '5 min, if tied' },
-  { label: 'Grand Goal', sub: 'Next goal wins' },
-  { label: 'Full time', sub: '' },
-];
+import { Notice } from '@/components/ui/notice';
+import { useAuth } from '@/context/auth-context';
+import { useActiveMatch } from '@/hooks/use-active-match';
 
 function PeriodStep({ label, sub, active }: { label: string; sub: string; active?: boolean }) {
   return (
@@ -38,6 +31,35 @@ function StatBox({ label, value }: { label: string; value: string }) {
 }
 
 export default function TimekeeperScreen() {
+  const { user } = useAuth();
+  const { match, isLoading, error } = useActiveMatch();
+
+  if (!user) return <AuthRequired title="Sign in to open the timekeeper" />;
+
+  if (error || !match) {
+    return (
+      <ScreenShell tone="dark">
+        <Notice
+          tone={error ? 'danger' : 'info'}
+          title={error ? 'Could not load match data' : isLoading ? 'Loading match data' : 'No match available'}
+          message={
+            error instanceof Error
+              ? error.message
+              : isLoading
+                ? 'Match details will appear when the API responds.'
+                : 'Create or schedule a match before opening the timekeeper.'
+          }
+        />
+      </ScreenShell>
+    );
+  }
+
+  const currentPeriod = match.periods.find((period) => period.label === match.state.period);
+  const statusLabel = match.state.status.replace(/([a-z])([A-Z])/g, '$1 $2');
+  const suspensions = [...match.home.players, ...match.away.players]
+    .filter((player) => player.suspension)
+    .map((player) => `#${player.no} ${player.name}: ${player.suspension}`);
+
   return (
     <ScreenShell tone="dark" maxWidth={1440}>
       <View className="gap-4">
@@ -45,8 +67,13 @@ export default function TimekeeperScreen() {
           <View className="flex-row flex-wrap items-center justify-between gap-4">
             <View className="flex-1">
               <View className="flex-row flex-wrap gap-y-3">
-                {periods.map((p) => (
-                  <PeriodStep key={p.label} label={p.label} sub={p.sub} active={p.active} />
+                {match.periods.map((period) => (
+                  <PeriodStep
+                    key={period.label}
+                    label={period.label}
+                    sub={`${period.durationMin} min`}
+                    active={period.label === match.state.period}
+                  />
                 ))}
               </View>
             </View>
@@ -58,17 +85,22 @@ export default function TimekeeperScreen() {
           <Card className="flex-1 p-5 md:p-6">
             <View className="flex-row flex-wrap items-start justify-between gap-4">
               <View className="flex-row items-center gap-2">
-                <Text className="text-xl font-semibold tracking-tight text-foreground">1st Half</Text>
+                <Text className="text-xl font-semibold tracking-tight text-foreground">{match.state.period}</Text>
                 <View className="rounded-full bg-amber-500/15 px-3 py-1">
-                  <Text className="text-xs font-semibold text-amber-300">Paused</Text>
+                  <Text className="text-xs font-semibold text-amber-300">{statusLabel}</Text>
                 </View>
               </View>
-              <Text className="text-[13px] text-foreground-muted">25:00 countdown · Match time <Text className="font-semibold text-foreground-secondary">00:00</Text></Text>
+              <Text className="text-[13px] text-foreground-muted">
+                {currentPeriod?.durationMin ?? 0}:00 countdown · Match time{' '}
+                <Text className="font-semibold text-foreground-secondary">{match.state.clock}</Text>
+              </Text>
             </View>
 
             <View className="items-center py-10 md:py-14">
-              <Text className="text-[96px] font-bold tracking-tighter text-foreground md:text-[160px]">25:00</Text>
-              <Text className="mt-2 text-sm text-foreground-muted">Ready to start. Press Start when the whistle blows.</Text>
+              <Text className="text-[96px] font-bold tracking-tighter text-foreground md:text-[160px]">{match.state.clock}</Text>
+              <Text className="mt-2 text-sm text-foreground-muted">
+                {match.state.status === 'Running' ? 'Match clock is running.' : 'Match clock is not running.'}
+              </Text>
             </View>
 
             <View className="flex-row flex-wrap items-center justify-center gap-3">
@@ -84,24 +116,24 @@ export default function TimekeeperScreen() {
               <View className="rounded-lg border border-border bg-surface-alt p-4">
                 <View className="flex-row items-center justify-between">
                   <View className="flex-row items-center gap-2">
-                    <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: homeTeam.color }} />
-                    <Text className="text-sm font-semibold text-foreground">{homeTeam.short}</Text>
+                    <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: match.home.color }} />
+                    <Text className="text-sm font-semibold text-foreground">{match.home.short}</Text>
                   </View>
-                  <Text className="text-2xl font-bold text-foreground">0</Text>
+                  <Text className="text-2xl font-bold text-foreground">{match.home.score}</Text>
                 </View>
                 <View className="my-3 h-px bg-border" />
                 <View className="flex-row items-center justify-between">
                   <View className="flex-row items-center gap-2">
-                    <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: awayTeam.color }} />
-                    <Text className="text-sm font-semibold text-foreground">{awayTeam.short}</Text>
+                    <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: match.away.color }} />
+                    <Text className="text-sm font-semibold text-foreground">{match.away.short}</Text>
                   </View>
-                  <Text className="text-2xl font-bold text-foreground">0</Text>
+                  <Text className="text-2xl font-bold text-foreground">{match.away.score}</Text>
                 </View>
               </View>
 
-              <StatBox label="Period" value="1st Half" />
-              <StatBox label="Venue" value="Court 1" />
-              <StatBox label="Competition" value={matchMeta.stage} />
+              <StatBox label="Period" value={match.state.period} />
+              <StatBox label="Venue" value={match.meta.venue || 'Not scheduled'} />
+              <StatBox label="Competition" value={match.meta.competition || match.meta.stage} />
             </View>
           </Card>
         </View>
@@ -109,10 +141,10 @@ export default function TimekeeperScreen() {
         <Card className="p-5">
           <Text className="text-base font-semibold text-foreground">Controls</Text>
           <View className="mt-4 flex-row flex-wrap gap-3">
-            <StatBox label="Time-outs (MAH)" value="2 left" />
-            <StatBox label="Time-outs (KAR)" value="2 left" />
-            <StatBox label="Suspensions" value="None" />
-            <StatBox label="Buzzer" value="Ready" />
+            <StatBox label={`Time-outs (${match.home.short})`} value={match.home.timeouts} />
+            <StatBox label={`Time-outs (${match.away.short})`} value={match.away.timeouts} />
+            <StatBox label="Suspensions" value={suspensions.join(' · ') || 'None'} />
+            <StatBox label="Buzzer" value={match.state.buzzerStatus} />
           </View>
         </Card>
       </View>

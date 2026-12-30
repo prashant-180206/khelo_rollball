@@ -1,11 +1,12 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { scoresheetMeta } from '@/lib/scoresheet-data';
+import type { ScoresheetData } from '@/lib/scoresheet-data';
 
 type ScoresheetToolbarProps = {
   zoom: number;
   busy: 'print' | 'pdf' | null;
   locked: boolean;
+  data: ScoresheetData;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetZoom: () => void;
@@ -59,6 +60,7 @@ export function ScoresheetToolbar({
   zoom,
   busy,
   locked,
+  data,
   onZoomIn,
   onZoomOut,
   onResetZoom,
@@ -87,7 +89,7 @@ export function ScoresheetToolbar({
           </Text>
         </View>
         <Text className="text-[11px] font-medium text-foreground-muted">
-          {scoresheetMeta.matchCode}
+          {data.meta.matchCode}
         </Text>
       </View>
 

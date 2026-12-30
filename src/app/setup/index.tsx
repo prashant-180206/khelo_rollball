@@ -9,6 +9,7 @@ import { Notice } from '@/components/ui/notice';
 import { PageHeading } from '@/components/ui/page-heading';
 import { SetupStepper } from '@/components/match/setup-stepper';
 import { useTournament } from '@/context/tournament-context';
+import { useActiveMatch } from '@/hooks/use-active-match';
 
 function RadioPill({ label, selected }: { label: string; selected?: boolean }) {
   return (
@@ -26,6 +27,7 @@ function RadioPill({ label, selected }: { label: string; selected?: boolean }) {
 
 export default function SetupMatchDetailsScreen() {
   const { competitionHelper } = useTournament();
+  const { match } = useActiveMatch();
 
   return (
     <ScreenShell tone="light" contentClassName="pb-16">
@@ -61,8 +63,8 @@ export default function SetupMatchDetailsScreen() {
                   <View className="gap-1.5 lg:w-[320px]">
                     <Text className="text-[13px] font-medium text-foreground">Category</Text>
                     <View className="flex-row gap-2">
-                      <RadioPill label="Men" selected={competitionHelper.category === 'Men'} />
-                      <RadioPill label="Women" selected={competitionHelper.category === 'Women'} />
+                      <RadioPill label="Men" selected={match?.meta.category === 'Men'} />
+                      <RadioPill label="Women" selected={match?.meta.category === 'Women'} />
                     </View>
                   </View>
                 </View>
@@ -88,15 +90,15 @@ export default function SetupMatchDetailsScreen() {
                 <View className="flex-1 gap-1.5">
                   <Text className="text-[13px] font-medium text-foreground">Won by</Text>
                   <View className="flex-row gap-2">
-                    <RadioPill label={competitionHelper.homeTeam} selected />
-                    <RadioPill label={competitionHelper.awayTeam} />
+                    <RadioPill label={match?.home.name || 'Team A'} selected={match?.toss.wonBy === match?.home.name} />
+                    <RadioPill label={match?.away.name || 'Team B'} selected={match?.toss.wonBy === match?.away.name} />
                   </View>
                 </View>
                 <View className="flex-1 gap-1.5">
                   <Text className="text-[13px] font-medium text-foreground">Chose</Text>
                   <View className="flex-row gap-2">
-                    <RadioPill label="Ball possession" selected />
-                    <RadioPill label="Goal post side" />
+                    <RadioPill label="Ball possession" selected={match?.toss.choice === 'BallPossession'} />
+                    <RadioPill label="Goal post side" selected={match?.toss.choice === 'GoalPostSide'} />
                   </View>
                 </View>
               </View>

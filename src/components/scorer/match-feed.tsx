@@ -42,18 +42,18 @@ export function MatchFeed({ entries }: MatchFeedProps) {
             <View className="flex-1 flex-row gap-2">
               <View
                 className="w-[2px] self-stretch rounded-full"
-                style={{ backgroundColor: entry.team === 'MAH' ? '#3b82f6' : '#ef4444' }}
+                style={{ backgroundColor: entry.color ?? '#64748b' }}
               />
               <View className="flex-1">
                 <View className="flex-row items-start gap-1.5">
                   <View
                     className={`mt-0.5 rounded px-1.5 py-0.5 ${
-                      entry.team === 'MAH' ? 'bg-blue-500/20' : 'bg-red-500/15'
+                      'bg-surface-muted'
                     }`}
                   >
                     <Text
                       className={`text-[10px] font-bold leading-3 ${
-                        entry.team === 'MAH' ? 'text-blue-300' : 'text-red-300'
+                        'text-foreground-secondary'
                       }`}
                     >
                       {entry.team}

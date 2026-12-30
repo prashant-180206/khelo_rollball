@@ -39,7 +39,10 @@ import type {
   TournamentVenuesSet
 } from '../../models';
 
+import { apiClient } from '../../../client';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -115,23 +118,16 @@ export const getListTournamentsUrl = (params?: ListTournamentsParams,) => {
 /**
  * @summary List Tournaments
  */
-export const listTournaments = async (params?: ListTournamentsParams, options?: RequestInit): Promise<listTournamentsResponse> => {
+export const listTournaments = async (params?: ListTournamentsParams, options?: Parameters<typeof apiClient>[1]): Promise<listTournamentsResponse> => {
 
-  const res = await fetch(getListTournamentsUrl(params),
+  return apiClient<listTournamentsResponse>(getListTournamentsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listTournamentsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listTournamentsResponse
-}
+);}
 
 
 
@@ -145,16 +141,16 @@ export const getListTournamentsQueryKey = (params?: ListTournamentsParams,) => {
     }
 
 
-export const getListTournamentsQueryOptions = <TData = Awaited<ReturnType<typeof listTournaments>>, TError = HTTPValidationError>(params?: ListTournamentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournaments>>, TError, TData>>, fetch?: RequestInit}
+export const getListTournamentsQueryOptions = <TData = Awaited<ReturnType<typeof listTournaments>>, TError = HTTPValidationError>(params?: ListTournamentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournaments>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListTournamentsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTournaments>>> = ({ signal }) => listTournaments(params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTournaments>>> = ({ signal }) => listTournaments(params, { signal, ...requestOptions });
 
 
 
@@ -175,7 +171,7 @@ export function useListTournaments<TData = Awaited<ReturnType<typeof listTournam
           TError,
           Awaited<ReturnType<typeof listTournaments>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTournaments>>, TError> }
 /** @summary List Tournaments */
@@ -186,17 +182,17 @@ export function useListTournaments<TData = Awaited<ReturnType<typeof listTournam
           TError,
           Awaited<ReturnType<typeof listTournaments>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTournaments>>, TError> }
 /** @summary List Tournaments */
 export function useListTournaments<TData = Awaited<ReturnType<typeof listTournaments>>, TError = HTTPValidationError>(
- params?: ListTournamentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournaments>>, TError, TData>>, fetch?: RequestInit}
+ params?: ListTournamentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournaments>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTournaments>>, TError> }
 /** @summary List Tournaments */
 export function useListTournaments<TData = Awaited<ReturnType<typeof listTournaments>>, TError = HTTPValidationError>(
- params?: ListTournamentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournaments>>, TError, TData>>, fetch?: RequestInit}
+ params?: ListTournamentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournaments>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTournaments>>, TError> } {
 
@@ -242,23 +238,16 @@ export const getCreateTournamentUrl = () => {
 /**
  * @summary Create Tournament
  */
-export const createTournament = async (tournamentCreate: TournamentCreate, options?: RequestInit): Promise<createTournamentResponse> => {
+export const createTournament = async (tournamentCreate: TournamentCreate, options?: Parameters<typeof apiClient>[1]): Promise<createTournamentResponse> => {
 
-  const res = await fetch(getCreateTournamentUrl(),
+  return apiClient<createTournamentResponse>(getCreateTournamentUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tournamentCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createTournamentResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createTournamentResponse
-}
+);}
 
 
 
@@ -267,15 +256,15 @@ export const createTournament = async (tournamentCreate: TournamentCreate, optio
 export const getCreateTournamentMutationKey = () => ['createTournament'] as const;
 
 export const getCreateTournamentMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTournament>>, TError,CreateTournamentMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTournament>>, TError,CreateTournamentMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createTournament>>, TError,CreateTournamentMutationVariables, TContext> => {
 
 const mutationKey = getCreateTournamentMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -283,7 +272,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTournament>>, CreateTournamentMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  createTournament(data,fetchOptions)
+          return  createTournament(data,requestOptions)
         }
 
 
@@ -300,7 +289,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Create Tournament */
 export const useCreateTournament = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTournament>>, TError,CreateTournamentMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTournament>>, TError,CreateTournamentMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createTournament>>,
         TError,
@@ -339,23 +328,16 @@ export const getGetTournamentUrl = (tournamentId: string,) => {
 /**
  * @summary Get Tournament
  */
-export const getTournament = async (tournamentId: string, options?: RequestInit): Promise<getTournamentResponse> => {
+export const getTournament = async (tournamentId: string, options?: Parameters<typeof apiClient>[1]): Promise<getTournamentResponse> => {
 
-  const res = await fetch(getGetTournamentUrl(tournamentId),
+  return apiClient<getTournamentResponse>(getGetTournamentUrl(tournamentId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getTournamentResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getTournamentResponse
-}
+);}
 
 
 
@@ -369,16 +351,16 @@ export const getGetTournamentQueryKey = (tournamentId: string,) => {
     }
 
 
-export const getGetTournamentQueryOptions = <TData = Awaited<ReturnType<typeof getTournament>>, TError = HTTPValidationError>(tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournament>>, TError, TData>>, fetch?: RequestInit}
+export const getGetTournamentQueryOptions = <TData = Awaited<ReturnType<typeof getTournament>>, TError = HTTPValidationError>(tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournament>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetTournamentQueryKey(tournamentId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTournament>>> = ({ signal }) => getTournament(tournamentId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTournament>>> = ({ signal }) => getTournament(tournamentId, { signal, ...requestOptions });
 
 
 
@@ -399,7 +381,7 @@ export function useGetTournament<TData = Awaited<ReturnType<typeof getTournament
           TError,
           Awaited<ReturnType<typeof getTournament>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTournament>>, TError> }
 /** @summary Get Tournament */
@@ -410,17 +392,17 @@ export function useGetTournament<TData = Awaited<ReturnType<typeof getTournament
           TError,
           Awaited<ReturnType<typeof getTournament>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTournament>>, TError> }
 /** @summary Get Tournament */
 export function useGetTournament<TData = Awaited<ReturnType<typeof getTournament>>, TError = HTTPValidationError>(
- tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournament>>, TError, TData>>, fetch?: RequestInit}
+ tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournament>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTournament>>, TError> }
 /** @summary Get Tournament */
 export function useGetTournament<TData = Awaited<ReturnType<typeof getTournament>>, TError = HTTPValidationError>(
- tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournament>>, TError, TData>>, fetch?: RequestInit}
+ tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournament>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTournament>>, TError> } {
 
@@ -467,23 +449,16 @@ export const getUpdateTournamentUrl = (tournamentId: string,) => {
  * @summary Update Tournament
  */
 export const updateTournament = async (tournamentId: string,
-    tournamentUpdate: TournamentUpdate, options?: RequestInit): Promise<updateTournamentResponse> => {
+    tournamentUpdate: TournamentUpdate, options?: Parameters<typeof apiClient>[1]): Promise<updateTournamentResponse> => {
 
-  const res = await fetch(getUpdateTournamentUrl(tournamentId),
+  return apiClient<updateTournamentResponse>(getUpdateTournamentUrl(tournamentId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tournamentUpdate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateTournamentResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateTournamentResponse
-}
+);}
 
 
 
@@ -492,15 +467,15 @@ export const updateTournament = async (tournamentId: string,
 export const getUpdateTournamentMutationKey = () => ['updateTournament'] as const;
 
 export const getUpdateTournamentMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTournament>>, TError,UpdateTournamentMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTournament>>, TError,UpdateTournamentMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateTournament>>, TError,UpdateTournamentMutationVariables, TContext> => {
 
 const mutationKey = getUpdateTournamentMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -508,7 +483,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTournament>>, UpdateTournamentMutationVariables> = (props) => {
           const {tournamentId,data} = props ?? {};
 
-          return  updateTournament(tournamentId,data,fetchOptions)
+          return  updateTournament(tournamentId,data,requestOptions)
         }
 
 
@@ -525,7 +500,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Tournament */
 export const useUpdateTournament = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTournament>>, TError,UpdateTournamentMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTournament>>, TError,UpdateTournamentMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateTournament>>,
         TError,
@@ -564,23 +539,16 @@ export const getDeleteTournamentUrl = (tournamentId: string,) => {
 /**
  * @summary Delete Tournament
  */
-export const deleteTournament = async (tournamentId: string, options?: RequestInit): Promise<deleteTournamentResponse> => {
+export const deleteTournament = async (tournamentId: string, options?: Parameters<typeof apiClient>[1]): Promise<deleteTournamentResponse> => {
 
-  const res = await fetch(getDeleteTournamentUrl(tournamentId),
+  return apiClient<deleteTournamentResponse>(getDeleteTournamentUrl(tournamentId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deleteTournamentResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as deleteTournamentResponse
-}
+);}
 
 
 
@@ -589,15 +557,15 @@ export const deleteTournament = async (tournamentId: string, options?: RequestIn
 export const getDeleteTournamentMutationKey = () => ['deleteTournament'] as const;
 
 export const getDeleteTournamentMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTournament>>, TError,DeleteTournamentMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTournament>>, TError,DeleteTournamentMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteTournament>>, TError,DeleteTournamentMutationVariables, TContext> => {
 
 const mutationKey = getDeleteTournamentMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -605,7 +573,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTournament>>, DeleteTournamentMutationVariables> = (props) => {
           const {tournamentId} = props ?? {};
 
-          return  deleteTournament(tournamentId,fetchOptions)
+          return  deleteTournament(tournamentId,requestOptions)
         }
 
 
@@ -622,7 +590,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Delete Tournament */
 export const useDeleteTournament = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTournament>>, TError,DeleteTournamentMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTournament>>, TError,DeleteTournamentMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteTournament>>,
         TError,
@@ -661,23 +629,16 @@ export const getListTournamentTeamsUrl = (tournamentId: string,) => {
 /**
  * @summary List Tournament Teams
  */
-export const listTournamentTeams = async (tournamentId: string, options?: RequestInit): Promise<listTournamentTeamsResponse> => {
+export const listTournamentTeams = async (tournamentId: string, options?: Parameters<typeof apiClient>[1]): Promise<listTournamentTeamsResponse> => {
 
-  const res = await fetch(getListTournamentTeamsUrl(tournamentId),
+  return apiClient<listTournamentTeamsResponse>(getListTournamentTeamsUrl(tournamentId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listTournamentTeamsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listTournamentTeamsResponse
-}
+);}
 
 
 
@@ -691,16 +652,16 @@ export const getListTournamentTeamsQueryKey = (tournamentId: string,) => {
     }
 
 
-export const getListTournamentTeamsQueryOptions = <TData = Awaited<ReturnType<typeof listTournamentTeams>>, TError = HTTPValidationError>(tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournamentTeams>>, TError, TData>>, fetch?: RequestInit}
+export const getListTournamentTeamsQueryOptions = <TData = Awaited<ReturnType<typeof listTournamentTeams>>, TError = HTTPValidationError>(tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournamentTeams>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListTournamentTeamsQueryKey(tournamentId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTournamentTeams>>> = ({ signal }) => listTournamentTeams(tournamentId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTournamentTeams>>> = ({ signal }) => listTournamentTeams(tournamentId, { signal, ...requestOptions });
 
 
 
@@ -721,7 +682,7 @@ export function useListTournamentTeams<TData = Awaited<ReturnType<typeof listTou
           TError,
           Awaited<ReturnType<typeof listTournamentTeams>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTournamentTeams>>, TError> }
 /** @summary List Tournament Teams */
@@ -732,17 +693,17 @@ export function useListTournamentTeams<TData = Awaited<ReturnType<typeof listTou
           TError,
           Awaited<ReturnType<typeof listTournamentTeams>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTournamentTeams>>, TError> }
 /** @summary List Tournament Teams */
 export function useListTournamentTeams<TData = Awaited<ReturnType<typeof listTournamentTeams>>, TError = HTTPValidationError>(
- tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournamentTeams>>, TError, TData>>, fetch?: RequestInit}
+ tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournamentTeams>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTournamentTeams>>, TError> }
 /** @summary List Tournament Teams */
 export function useListTournamentTeams<TData = Awaited<ReturnType<typeof listTournamentTeams>>, TError = HTTPValidationError>(
- tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournamentTeams>>, TError, TData>>, fetch?: RequestInit}
+ tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournamentTeams>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTournamentTeams>>, TError> } {
 
@@ -789,23 +750,16 @@ export const getAddTournamentTeamUrl = (tournamentId: string,) => {
  * @summary Add Tournament Team
  */
 export const addTournamentTeam = async (tournamentId: string,
-    tournamentTeamAdd: TournamentTeamAdd, options?: RequestInit): Promise<addTournamentTeamResponse> => {
+    tournamentTeamAdd: TournamentTeamAdd, options?: Parameters<typeof apiClient>[1]): Promise<addTournamentTeamResponse> => {
 
-  const res = await fetch(getAddTournamentTeamUrl(tournamentId),
+  return apiClient<addTournamentTeamResponse>(getAddTournamentTeamUrl(tournamentId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tournamentTeamAdd)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: addTournamentTeamResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as addTournamentTeamResponse
-}
+);}
 
 
 
@@ -814,15 +768,15 @@ export const addTournamentTeam = async (tournamentId: string,
 export const getAddTournamentTeamMutationKey = () => ['addTournamentTeam'] as const;
 
 export const getAddTournamentTeamMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addTournamentTeam>>, TError,AddTournamentTeamMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addTournamentTeam>>, TError,AddTournamentTeamMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof addTournamentTeam>>, TError,AddTournamentTeamMutationVariables, TContext> => {
 
 const mutationKey = getAddTournamentTeamMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -830,7 +784,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof addTournamentTeam>>, AddTournamentTeamMutationVariables> = (props) => {
           const {tournamentId,data} = props ?? {};
 
-          return  addTournamentTeam(tournamentId,data,fetchOptions)
+          return  addTournamentTeam(tournamentId,data,requestOptions)
         }
 
 
@@ -847,7 +801,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Add Tournament Team */
 export const useAddTournamentTeam = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addTournamentTeam>>, TError,AddTournamentTeamMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addTournamentTeam>>, TError,AddTournamentTeamMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof addTournamentTeam>>,
         TError,
@@ -887,23 +841,16 @@ export const getSetTournamentTeamsUrl = (tournamentId: string,) => {
  * @summary Set Tournament Teams
  */
 export const setTournamentTeams = async (tournamentId: string,
-    tournamentTeamsSet: TournamentTeamsSet, options?: RequestInit): Promise<setTournamentTeamsResponse> => {
+    tournamentTeamsSet: TournamentTeamsSet, options?: Parameters<typeof apiClient>[1]): Promise<setTournamentTeamsResponse> => {
 
-  const res = await fetch(getSetTournamentTeamsUrl(tournamentId),
+  return apiClient<setTournamentTeamsResponse>(getSetTournamentTeamsUrl(tournamentId),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tournamentTeamsSet)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: setTournamentTeamsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as setTournamentTeamsResponse
-}
+);}
 
 
 
@@ -912,15 +859,15 @@ export const setTournamentTeams = async (tournamentId: string,
 export const getSetTournamentTeamsMutationKey = () => ['setTournamentTeams'] as const;
 
 export const getSetTournamentTeamsMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTournamentTeams>>, TError,SetTournamentTeamsMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTournamentTeams>>, TError,SetTournamentTeamsMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setTournamentTeams>>, TError,SetTournamentTeamsMutationVariables, TContext> => {
 
 const mutationKey = getSetTournamentTeamsMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -928,7 +875,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof setTournamentTeams>>, SetTournamentTeamsMutationVariables> = (props) => {
           const {tournamentId,data} = props ?? {};
 
-          return  setTournamentTeams(tournamentId,data,fetchOptions)
+          return  setTournamentTeams(tournamentId,data,requestOptions)
         }
 
 
@@ -945,7 +892,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Set Tournament Teams */
 export const useSetTournamentTeams = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTournamentTeams>>, TError,SetTournamentTeamsMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTournamentTeams>>, TError,SetTournamentTeamsMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setTournamentTeams>>,
         TError,
@@ -986,23 +933,16 @@ export const getRemoveTournamentTeamUrl = (tournamentId: string,
  * @summary Remove Tournament Team
  */
 export const removeTournamentTeam = async (tournamentId: string,
-    teamId: string, options?: RequestInit): Promise<removeTournamentTeamResponse> => {
+    teamId: string, options?: Parameters<typeof apiClient>[1]): Promise<removeTournamentTeamResponse> => {
 
-  const res = await fetch(getRemoveTournamentTeamUrl(tournamentId,teamId),
+  return apiClient<removeTournamentTeamResponse>(getRemoveTournamentTeamUrl(tournamentId,teamId),
   {
     ...options,
     method: 'DELETE'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: removeTournamentTeamResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as removeTournamentTeamResponse
-}
+);}
 
 
 
@@ -1011,15 +951,15 @@ export const removeTournamentTeam = async (tournamentId: string,
 export const getRemoveTournamentTeamMutationKey = () => ['removeTournamentTeam'] as const;
 
 export const getRemoveTournamentTeamMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeTournamentTeam>>, TError,RemoveTournamentTeamMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeTournamentTeam>>, TError,RemoveTournamentTeamMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof removeTournamentTeam>>, TError,RemoveTournamentTeamMutationVariables, TContext> => {
 
 const mutationKey = getRemoveTournamentTeamMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1027,7 +967,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeTournamentTeam>>, RemoveTournamentTeamMutationVariables> = (props) => {
           const {tournamentId,teamId} = props ?? {};
 
-          return  removeTournamentTeam(tournamentId,teamId,fetchOptions)
+          return  removeTournamentTeam(tournamentId,teamId,requestOptions)
         }
 
 
@@ -1044,7 +984,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Remove Tournament Team */
 export const useRemoveTournamentTeam = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeTournamentTeam>>, TError,RemoveTournamentTeamMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeTournamentTeam>>, TError,RemoveTournamentTeamMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeTournamentTeam>>,
         TError,
@@ -1084,23 +1024,16 @@ export const getSetTournamentVenuesUrl = (tournamentId: string,) => {
  * @summary Set Tournament Venues
  */
 export const setTournamentVenues = async (tournamentId: string,
-    tournamentVenuesSet: TournamentVenuesSet, options?: RequestInit): Promise<setTournamentVenuesResponse> => {
+    tournamentVenuesSet: TournamentVenuesSet, options?: Parameters<typeof apiClient>[1]): Promise<setTournamentVenuesResponse> => {
 
-  const res = await fetch(getSetTournamentVenuesUrl(tournamentId),
+  return apiClient<setTournamentVenuesResponse>(getSetTournamentVenuesUrl(tournamentId),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tournamentVenuesSet)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: setTournamentVenuesResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as setTournamentVenuesResponse
-}
+);}
 
 
 
@@ -1109,15 +1042,15 @@ export const setTournamentVenues = async (tournamentId: string,
 export const getSetTournamentVenuesMutationKey = () => ['setTournamentVenues'] as const;
 
 export const getSetTournamentVenuesMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTournamentVenues>>, TError,SetTournamentVenuesMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTournamentVenues>>, TError,SetTournamentVenuesMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setTournamentVenues>>, TError,SetTournamentVenuesMutationVariables, TContext> => {
 
 const mutationKey = getSetTournamentVenuesMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1125,7 +1058,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof setTournamentVenues>>, SetTournamentVenuesMutationVariables> = (props) => {
           const {tournamentId,data} = props ?? {};
 
-          return  setTournamentVenues(tournamentId,data,fetchOptions)
+          return  setTournamentVenues(tournamentId,data,requestOptions)
         }
 
 
@@ -1142,7 +1075,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Set Tournament Venues */
 export const useSetTournamentVenues = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTournamentVenues>>, TError,SetTournamentVenuesMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTournamentVenues>>, TError,SetTournamentVenuesMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setTournamentVenues>>,
         TError,
@@ -1182,23 +1115,16 @@ export const getSetTournamentSlotsUrl = (tournamentId: string,) => {
  * @summary Set Tournament Slots
  */
 export const setTournamentSlots = async (tournamentId: string,
-    tournamentSlotsSet: TournamentSlotsSet, options?: RequestInit): Promise<setTournamentSlotsResponse> => {
+    tournamentSlotsSet: TournamentSlotsSet, options?: Parameters<typeof apiClient>[1]): Promise<setTournamentSlotsResponse> => {
 
-  const res = await fetch(getSetTournamentSlotsUrl(tournamentId),
+  return apiClient<setTournamentSlotsResponse>(getSetTournamentSlotsUrl(tournamentId),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tournamentSlotsSet)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: setTournamentSlotsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as setTournamentSlotsResponse
-}
+);}
 
 
 
@@ -1207,15 +1133,15 @@ export const setTournamentSlots = async (tournamentId: string,
 export const getSetTournamentSlotsMutationKey = () => ['setTournamentSlots'] as const;
 
 export const getSetTournamentSlotsMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTournamentSlots>>, TError,SetTournamentSlotsMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTournamentSlots>>, TError,SetTournamentSlotsMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setTournamentSlots>>, TError,SetTournamentSlotsMutationVariables, TContext> => {
 
 const mutationKey = getSetTournamentSlotsMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1223,7 +1149,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof setTournamentSlots>>, SetTournamentSlotsMutationVariables> = (props) => {
           const {tournamentId,data} = props ?? {};
 
-          return  setTournamentSlots(tournamentId,data,fetchOptions)
+          return  setTournamentSlots(tournamentId,data,requestOptions)
         }
 
 
@@ -1240,7 +1166,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Set Tournament Slots */
 export const useSetTournamentSlots = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTournamentSlots>>, TError,SetTournamentSlotsMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTournamentSlots>>, TError,SetTournamentSlotsMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setTournamentSlots>>,
         TError,
@@ -1283,23 +1209,16 @@ export const getSetVenueSlotsCompatUrl = (tournamentId: string,
  */
 export const setVenueSlotsCompat = async (tournamentId: string,
     venueId: string,
-    tournamentSlotsSet: TournamentSlotsSet, options?: RequestInit): Promise<setVenueSlotsCompatResponse> => {
+    tournamentSlotsSet: TournamentSlotsSet, options?: Parameters<typeof apiClient>[1]): Promise<setVenueSlotsCompatResponse> => {
 
-  const res = await fetch(getSetVenueSlotsCompatUrl(tournamentId,venueId),
+  return apiClient<setVenueSlotsCompatResponse>(getSetVenueSlotsCompatUrl(tournamentId,venueId),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tournamentSlotsSet)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: setVenueSlotsCompatResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as setVenueSlotsCompatResponse
-}
+);}
 
 
 
@@ -1308,15 +1227,15 @@ export const setVenueSlotsCompat = async (tournamentId: string,
 export const getSetVenueSlotsCompatMutationKey = () => ['setVenueSlotsCompat'] as const;
 
 export const getSetVenueSlotsCompatMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setVenueSlotsCompat>>, TError,SetVenueSlotsCompatMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setVenueSlotsCompat>>, TError,SetVenueSlotsCompatMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setVenueSlotsCompat>>, TError,SetVenueSlotsCompatMutationVariables, TContext> => {
 
 const mutationKey = getSetVenueSlotsCompatMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1324,7 +1243,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof setVenueSlotsCompat>>, SetVenueSlotsCompatMutationVariables> = (props) => {
           const {tournamentId,venueId,data} = props ?? {};
 
-          return  setVenueSlotsCompat(tournamentId,venueId,data,fetchOptions)
+          return  setVenueSlotsCompat(tournamentId,venueId,data,requestOptions)
         }
 
 
@@ -1344,7 +1263,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * @summary Set Venue Slots Compat
  */
 export const useSetVenueSlotsCompat = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setVenueSlotsCompat>>, TError,SetVenueSlotsCompatMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setVenueSlotsCompat>>, TError,SetVenueSlotsCompatMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setVenueSlotsCompat>>,
         TError,
@@ -1384,23 +1303,16 @@ export const getCreateStageUrl = (tournamentId: string,) => {
  * @summary Create Stage
  */
 export const createStage = async (tournamentId: string,
-    tournamentStageCreate: TournamentStageCreate, options?: RequestInit): Promise<createStageResponse> => {
+    tournamentStageCreate: TournamentStageCreate, options?: Parameters<typeof apiClient>[1]): Promise<createStageResponse> => {
 
-  const res = await fetch(getCreateStageUrl(tournamentId),
+  return apiClient<createStageResponse>(getCreateStageUrl(tournamentId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tournamentStageCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createStageResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createStageResponse
-}
+);}
 
 
 
@@ -1409,15 +1321,15 @@ export const createStage = async (tournamentId: string,
 export const getCreateStageMutationKey = () => ['createStage'] as const;
 
 export const getCreateStageMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStage>>, TError,CreateStageMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStage>>, TError,CreateStageMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createStage>>, TError,CreateStageMutationVariables, TContext> => {
 
 const mutationKey = getCreateStageMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1425,7 +1337,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createStage>>, CreateStageMutationVariables> = (props) => {
           const {tournamentId,data} = props ?? {};
 
-          return  createStage(tournamentId,data,fetchOptions)
+          return  createStage(tournamentId,data,requestOptions)
         }
 
 
@@ -1442,7 +1354,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Create Stage */
 export const useCreateStage = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStage>>, TError,CreateStageMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStage>>, TError,CreateStageMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createStage>>,
         TError,
@@ -1484,23 +1396,16 @@ export const getCreateGroupUrl = (tournamentId: string,
  */
 export const createGroup = async (tournamentId: string,
     stageId: string,
-    tournamentGroupCreate: TournamentGroupCreate, options?: RequestInit): Promise<createGroupResponse> => {
+    tournamentGroupCreate: TournamentGroupCreate, options?: Parameters<typeof apiClient>[1]): Promise<createGroupResponse> => {
 
-  const res = await fetch(getCreateGroupUrl(tournamentId,stageId),
+  return apiClient<createGroupResponse>(getCreateGroupUrl(tournamentId,stageId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tournamentGroupCreate)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createGroupResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createGroupResponse
-}
+);}
 
 
 
@@ -1509,15 +1414,15 @@ export const createGroup = async (tournamentId: string,
 export const getCreateGroupMutationKey = () => ['createGroup'] as const;
 
 export const getCreateGroupMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGroup>>, TError,CreateGroupMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGroup>>, TError,CreateGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createGroup>>, TError,CreateGroupMutationVariables, TContext> => {
 
 const mutationKey = getCreateGroupMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1525,7 +1430,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createGroup>>, CreateGroupMutationVariables> = (props) => {
           const {tournamentId,stageId,data} = props ?? {};
 
-          return  createGroup(tournamentId,stageId,data,fetchOptions)
+          return  createGroup(tournamentId,stageId,data,requestOptions)
         }
 
 
@@ -1542,7 +1447,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Create Group */
 export const useCreateGroup = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGroup>>, TError,CreateGroupMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGroup>>, TError,CreateGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createGroup>>,
         TError,
@@ -1582,23 +1487,16 @@ export const getGenerateTournamentFixturesUrl = (tournamentId: string,) => {
  * @summary Generate Tournament Fixtures
  */
 export const generateTournamentFixtures = async (tournamentId: string,
-    generateFixturesRequest: GenerateFixturesRequest, options?: RequestInit): Promise<generateTournamentFixturesResponse> => {
+    generateFixturesRequest: GenerateFixturesRequest, options?: Parameters<typeof apiClient>[1]): Promise<generateTournamentFixturesResponse> => {
 
-  const res = await fetch(getGenerateTournamentFixturesUrl(tournamentId),
+  return apiClient<generateTournamentFixturesResponse>(getGenerateTournamentFixturesUrl(tournamentId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(generateFixturesRequest)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: generateTournamentFixturesResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as generateTournamentFixturesResponse
-}
+);}
 
 
 
@@ -1607,15 +1505,15 @@ export const generateTournamentFixtures = async (tournamentId: string,
 export const getGenerateTournamentFixturesMutationKey = () => ['generateTournamentFixtures'] as const;
 
 export const getGenerateTournamentFixturesMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateTournamentFixtures>>, TError,GenerateTournamentFixturesMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateTournamentFixtures>>, TError,GenerateTournamentFixturesMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof generateTournamentFixtures>>, TError,GenerateTournamentFixturesMutationVariables, TContext> => {
 
 const mutationKey = getGenerateTournamentFixturesMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1623,7 +1521,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateTournamentFixtures>>, GenerateTournamentFixturesMutationVariables> = (props) => {
           const {tournamentId,data} = props ?? {};
 
-          return  generateTournamentFixtures(tournamentId,data,fetchOptions)
+          return  generateTournamentFixtures(tournamentId,data,requestOptions)
         }
 
 
@@ -1640,7 +1538,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Generate Tournament Fixtures */
 export const useGenerateTournamentFixtures = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateTournamentFixtures>>, TError,GenerateTournamentFixturesMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateTournamentFixtures>>, TError,GenerateTournamentFixturesMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof generateTournamentFixtures>>,
         TError,
@@ -1679,23 +1577,16 @@ export const getListFixturesUrl = (tournamentId: string,) => {
 /**
  * @summary List Fixtures
  */
-export const listFixtures = async (tournamentId: string, options?: RequestInit): Promise<listFixturesResponse> => {
+export const listFixtures = async (tournamentId: string, options?: Parameters<typeof apiClient>[1]): Promise<listFixturesResponse> => {
 
-  const res = await fetch(getListFixturesUrl(tournamentId),
+  return apiClient<listFixturesResponse>(getListFixturesUrl(tournamentId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listFixturesResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listFixturesResponse
-}
+);}
 
 
 
@@ -1709,16 +1600,16 @@ export const getListFixturesQueryKey = (tournamentId: string,) => {
     }
 
 
-export const getListFixturesQueryOptions = <TData = Awaited<ReturnType<typeof listFixtures>>, TError = HTTPValidationError>(tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>>, fetch?: RequestInit}
+export const getListFixturesQueryOptions = <TData = Awaited<ReturnType<typeof listFixtures>>, TError = HTTPValidationError>(tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getListFixturesQueryKey(tournamentId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFixtures>>> = ({ signal }) => listFixtures(tournamentId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFixtures>>> = ({ signal }) => listFixtures(tournamentId, { signal, ...requestOptions });
 
 
 
@@ -1739,7 +1630,7 @@ export function useListFixtures<TData = Awaited<ReturnType<typeof listFixtures>>
           TError,
           Awaited<ReturnType<typeof listFixtures>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFixtures>>, TError> }
 /** @summary List Fixtures */
@@ -1750,17 +1641,17 @@ export function useListFixtures<TData = Awaited<ReturnType<typeof listFixtures>>
           TError,
           Awaited<ReturnType<typeof listFixtures>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFixtures>>, TError> }
 /** @summary List Fixtures */
 export function useListFixtures<TData = Awaited<ReturnType<typeof listFixtures>>, TError = HTTPValidationError>(
- tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>>, fetch?: RequestInit}
+ tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFixtures>>, TError> }
 /** @summary List Fixtures */
 export function useListFixtures<TData = Awaited<ReturnType<typeof listFixtures>>, TError = HTTPValidationError>(
- tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>>, fetch?: RequestInit}
+ tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFixtures>>, TError> } {
 
@@ -1809,23 +1700,16 @@ export const getUpdateFixtureUrl = (tournamentId: string,
  */
 export const updateFixture = async (tournamentId: string,
     matchId: string,
-    fixtureScheduleRequest: FixtureScheduleRequest, options?: RequestInit): Promise<updateFixtureResponse> => {
+    fixtureScheduleRequest: FixtureScheduleRequest, options?: Parameters<typeof apiClient>[1]): Promise<updateFixtureResponse> => {
 
-  const res = await fetch(getUpdateFixtureUrl(tournamentId,matchId),
+  return apiClient<updateFixtureResponse>(getUpdateFixtureUrl(tournamentId,matchId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(fixtureScheduleRequest)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateFixtureResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateFixtureResponse
-}
+);}
 
 
 
@@ -1834,15 +1718,15 @@ export const updateFixture = async (tournamentId: string,
 export const getUpdateFixtureMutationKey = () => ['updateFixture'] as const;
 
 export const getUpdateFixtureMutationOptions = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFixture>>, TError,UpdateFixtureMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFixture>>, TError,UpdateFixtureMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateFixture>>, TError,UpdateFixtureMutationVariables, TContext> => {
 
 const mutationKey = getUpdateFixtureMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1850,7 +1734,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFixture>>, UpdateFixtureMutationVariables> = (props) => {
           const {tournamentId,matchId,data} = props ?? {};
 
-          return  updateFixture(tournamentId,matchId,data,fetchOptions)
+          return  updateFixture(tournamentId,matchId,data,requestOptions)
         }
 
 
@@ -1867,7 +1751,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /** @summary Update Fixture */
 export const useUpdateFixture = <TError = HTTPValidationError,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFixture>>, TError,UpdateFixtureMutationVariables, TContext>, fetch?: RequestInit}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFixture>>, TError,UpdateFixtureMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateFixture>>,
         TError,
@@ -1906,23 +1790,16 @@ export const getTournamentStandingsUrl = (tournamentId: string,) => {
 /**
  * @summary Tournament Standings
  */
-export const tournamentStandings = async (tournamentId: string, options?: RequestInit): Promise<tournamentStandingsResponse> => {
+export const tournamentStandings = async (tournamentId: string, options?: Parameters<typeof apiClient>[1]): Promise<tournamentStandingsResponse> => {
 
-  const res = await fetch(getTournamentStandingsUrl(tournamentId),
+  return apiClient<tournamentStandingsResponse>(getTournamentStandingsUrl(tournamentId),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: tournamentStandingsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as tournamentStandingsResponse
-}
+);}
 
 
 
@@ -1936,16 +1813,16 @@ export const getTournamentStandingsQueryKey = (tournamentId: string,) => {
     }
 
 
-export const getTournamentStandingsQueryOptions = <TData = Awaited<ReturnType<typeof tournamentStandings>>, TError = HTTPValidationError>(tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tournamentStandings>>, TError, TData>>, fetch?: RequestInit}
+export const getTournamentStandingsQueryOptions = <TData = Awaited<ReturnType<typeof tournamentStandings>>, TError = HTTPValidationError>(tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tournamentStandings>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getTournamentStandingsQueryKey(tournamentId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof tournamentStandings>>> = ({ signal }) => tournamentStandings(tournamentId, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof tournamentStandings>>> = ({ signal }) => tournamentStandings(tournamentId, { signal, ...requestOptions });
 
 
 
@@ -1966,7 +1843,7 @@ export function useTournamentStandings<TData = Awaited<ReturnType<typeof tournam
           TError,
           Awaited<ReturnType<typeof tournamentStandings>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof tournamentStandings>>, TError> }
 /** @summary Tournament Standings */
@@ -1977,17 +1854,17 @@ export function useTournamentStandings<TData = Awaited<ReturnType<typeof tournam
           TError,
           Awaited<ReturnType<typeof tournamentStandings>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof tournamentStandings>>, TError> }
 /** @summary Tournament Standings */
 export function useTournamentStandings<TData = Awaited<ReturnType<typeof tournamentStandings>>, TError = HTTPValidationError>(
- tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tournamentStandings>>, TError, TData>>, fetch?: RequestInit}
+ tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tournamentStandings>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof tournamentStandings>>, TError> }
 /** @summary Tournament Standings */
 export function useTournamentStandings<TData = Awaited<ReturnType<typeof tournamentStandings>>, TError = HTTPValidationError>(
- tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tournamentStandings>>, TError, TData>>, fetch?: RequestInit}
+ tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tournamentStandings>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof tournamentStandings>>, TError> } {
 

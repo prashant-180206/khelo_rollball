@@ -2,7 +2,8 @@ import { Link, usePathname } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { ScreenShell } from '@/components/ui/screen-shell';
-import { ROLE_LIST, EVENT_NAME, EVENT_VENUE } from '@/lib/auth-data';
+import { useTournament } from '@/context/tournament-context';
+import { ROLE_LIST } from '@/lib/auth-data';
 
 type AuthLayoutProps = {
   title: string;
@@ -13,6 +14,7 @@ type AuthLayoutProps = {
 
 export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps) {
   const pathname = usePathname();
+  const { tournament } = useTournament();
   return (
     <ScreenShell tone="light" showHeader={false} contentClassName="pb-16">
       <View className="gap-6">
@@ -57,7 +59,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
             <View className="gap-5">
               <View className="self-start rounded-full border border-white/15 bg-white/5 px-3 py-1">
                 <Text className="text-[11px] font-semibold uppercase tracking-[1.5px] text-white/70">
-                  {EVENT_NAME}
+                  {tournament.name || 'Roll Ball Competition'}
                 </Text>
               </View>
               <View className="gap-2">
@@ -90,7 +92,9 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
               </View>
 
               <View className="border-t border-white/10 pt-4">
-                <Text className="text-xs text-white/50">{EVENT_VENUE}</Text>
+                {tournament.primaryVenue ? (
+                  <Text className="text-xs text-white/50">{tournament.primaryVenue}</Text>
+                ) : null}
               </View>
             </View>
           </View>

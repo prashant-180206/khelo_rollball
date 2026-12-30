@@ -4,17 +4,10 @@ import {
   getHalfGoals,
   getPlayerTotalGoals,
   getTeamTotals,
-  awayScoresheetTeam,
-  homeScoresheetTeam,
-  scoresheetAnnexureSubtitle,
-  scoresheetEvents,
-  scoresheetFooterTitle,
-  scoresheetMeta,
-  scoresheetSignOffs,
+  type ScoresheetData,
   type ScoresheetPlayer,
   type ScoresheetTeam,
 } from '@/lib/scoresheet-data';
-import { SignatureScribble } from '@/components/scoresheet/signature-scribble';
 
 export const SHEET_WIDTH = 794;
 export const SHEET_HEIGHT = 1123;
@@ -297,7 +290,7 @@ function SignSlot({
         {label}
       </Text>
       <View className="h-[22px] items-center justify-end border-b border-slate-500 pb-[2px]">
-        {signed ? <SignatureScribble width={52} /> : null}
+        {signed ? <Text className="text-[6px] font-bold uppercase text-emerald-700">Signed</Text> : null}
       </View>
       <Text className="mt-[2px] text-[6.5px] font-semibold text-slate-600" numberOfLines={1}>
         {note ?? name}
@@ -310,33 +303,36 @@ function isSigned(signedIds: string[], id: string) {
   return signedIds.includes(id);
 }
 
-function findSignOff(id: string) {
-  return scoresheetSignOffs.find((item) => item.id === id);
+function findSignOff(data: ScoresheetData, id: string) {
+  return data.signoffs.find((item) => item.code === id);
 }
 
 export function ScoresheetPageOne({
+  data,
   signedIds,
   locked,
 }: {
+  data: ScoresheetData;
   signedIds: string[];
   locked?: boolean;
 }) {
-  const homeTotals = getTeamTotals(homeScoresheetTeam);
-  const awayTotals = getTeamTotals(awayScoresheetTeam);
-  const signedCount = scoresheetSignOffs.filter((item) => signedIds.includes(item.id)).length;
+  const [homeTeam, awayTeam] = data.teams;
+  const homeTotals = getTeamTotals(homeTeam);
+  const awayTotals = getTeamTotals(awayTeam);
+  const signedCount = data.signoffs.filter((item) => signedIds.includes(item.id)).length;
   const statusText = locked
     ? 'Verified & locked'
-    : `${signedCount} of ${scoresheetSignOffs.length} signatures · Awaiting sign-off`;
+    : `${signedCount} of ${data.signoffs.length} signatures · Awaiting sign-off`;
 
-  const captainA = findSignOff('captainA');
-  const captainB = findSignOff('captainB');
-  const referee1 = findSignOff('referee1');
-  const referee2 = findSignOff('referee2');
-  const line1 = findSignOff('line1');
-  const line2 = findSignOff('line2');
-  const table1 = findSignOff('table1');
-  const table2 = findSignOff('table2');
-  const commissioner = findSignOff('commissioner');
+  const captainA = findSignOff(data, 'CaptainA');
+  const captainB = findSignOff(data, 'CaptainB');
+  const referee1 = findSignOff(data, 'Referee1');
+  const referee2 = findSignOff(data, 'Referee2');
+  const line1 = findSignOff(data, 'LineReferee1');
+  const line2 = findSignOff(data, 'LineReferee2');
+  const table1 = findSignOff(data, 'TableOfficial1');
+  const table2 = findSignOff(data, 'TableOfficial2');
+  const commissioner = findSignOff(data, 'MatchCommissioner');
 
   return (
     <View
@@ -356,38 +352,38 @@ export function ScoresheetPageOne({
         <View className="flex-row items-center gap-1">
           <Text className="text-[8px] text-slate-600">Name of the Championship:</Text>
           <Text className="text-[8px] font-bold text-slate-900">
-            {scoresheetMeta.competitionLabel}
+            {data.meta.competitionLabel}
           </Text>
         </View>
         <View className="flex-row items-center gap-1">
           <Text className="text-[8px] text-slate-600">Venue:</Text>
-          <Text className="text-[8px] font-bold text-slate-900">{scoresheetMeta.venue}</Text>
+          <Text className="text-[8px] font-bold text-slate-900">{data.meta.venue}</Text>
         </View>
         <View className="mt-1 flex-row flex-wrap items-center gap-x-5 gap-y-0.5 border-b border-slate-300 pb-1.5">
           <View className="flex-row items-center gap-1">
             <Text className="text-[7.5px] text-slate-600">Match No.:</Text>
-            <Text className="text-[7.5px] font-bold text-slate-900">{scoresheetMeta.matchCode}</Text>
+            <Text className="text-[7.5px] font-bold text-slate-900">{data.meta.matchCode}</Text>
           </View>
           <View className="flex-row items-center gap-1">
             <Text className="text-[7.5px] text-slate-600">Date:</Text>
-            <Text className="text-[7.5px] font-bold text-slate-900">{scoresheetMeta.dateLabel}</Text>
+            <Text className="text-[7.5px] font-bold text-slate-900">{data.meta.dateLabel}</Text>
           </View>
           <View className="flex-row items-center gap-1">
             <Text className="text-[7.5px] text-slate-600">Time:</Text>
-            <Text className="text-[7.5px] font-bold text-slate-900">{scoresheetMeta.startTime}</Text>
+            <Text className="text-[7.5px] font-bold text-slate-900">{data.meta.startTime}</Text>
           </View>
           <View className="flex-row items-center gap-1">
             <Text className="text-[7.5px] text-slate-600">Age Group:</Text>
-            <Text className="text-[7.5px] font-bold text-slate-900">{scoresheetMeta.ageGroup}</Text>
+            <Text className="text-[7.5px] font-bold text-slate-900">{data.meta.ageGroup}</Text>
           </View>
           <View className="flex-row items-center gap-1">
             <Text className="text-[7.5px] text-slate-600">Toss won by:</Text>
-            <Text className="text-[7.5px] font-bold text-slate-900">{scoresheetMeta.toss}</Text>
+            <Text className="text-[7.5px] font-bold text-slate-900">{data.meta.toss}</Text>
           </View>
         </View>
 
-        <TeamTable team={homeScoresheetTeam} />
-        <TeamTable team={awayScoresheetTeam} />
+        <TeamTable team={homeTeam} />
+        <TeamTable team={awayTeam} />
 
         <View className="mt-2.5 gap-[1px] border-t border-slate-300 pt-1">
           <ScoreRow
@@ -469,7 +465,7 @@ export function ScoresheetPageOne({
               Match won by
             </Text>
             <Text className="mt-0.5 text-[9px] font-extrabold text-slate-900">
-              {scoresheetMeta.winner}
+              {data.meta.winner}
             </Text>
           </View>
           <View className="flex-[0.8] flex-row items-center justify-end gap-2">
@@ -493,7 +489,7 @@ export function ScoresheetPageOne({
 
       <View className="mt-3 flex-row items-center justify-between gap-3 border-t border-slate-300 pt-1.5">
         <Text className="flex-1 text-[6.5px] text-slate-500" numberOfLines={1}>
-          {scoresheetFooterTitle}
+          {data.footerTitle}
         </Text>
         <Text className="text-[6.5px] font-semibold text-slate-600" numberOfLines={1}>
           {statusText}
@@ -641,9 +637,10 @@ function StatsTable({ team }: { team: ScoresheetTeam }) {
   );
 }
 
-export function ScoresheetPageTwo() {
-  const homeTotals = getTeamTotals(homeScoresheetTeam);
-  const awayTotals = getTeamTotals(awayScoresheetTeam);
+export function ScoresheetPageTwo({ data }: { data: ScoresheetData }) {
+  const [homeTeam, awayTeam] = data.teams;
+  const homeTotals = getTeamTotals(homeTeam);
+  const awayTotals = getTeamTotals(awayTeam);
 
   return (
     <View
@@ -655,11 +652,11 @@ export function ScoresheetPageTwo() {
           Annexure: player statistics and disciplinary record
         </Text>
         <Text className="mt-1 border-b border-slate-300 pb-2 text-[8.5px] text-slate-600">
-          {scoresheetAnnexureSubtitle}
+          {data.annexureSubtitle}
         </Text>
 
-        <StatsTable team={homeScoresheetTeam} />
-        <StatsTable team={awayScoresheetTeam} />
+        <StatsTable team={homeTeam} />
+        <StatsTable team={awayTeam} />
 
         <View className="mt-4">
           <Text className="mb-1.5 text-[15px] font-extrabold text-red-700">Event log</Text>
@@ -685,11 +682,11 @@ export function ScoresheetPageTwo() {
               </Cell>
             </View>
 
-            {scoresheetEvents.map((event, index) => (
+            {data.events.map((event, index) => (
               <View
                 key={event.id}
                 className={`flex-row items-stretch ${
-                  index < scoresheetEvents.length - 1 ? 'border-b border-slate-300' : ''
+                  index < data.events.length - 1 ? 'border-b border-slate-300' : ''
                 }`}
               >
                 <Cell width={24} className="h-[19px]">
@@ -748,7 +745,7 @@ export function ScoresheetPageTwo() {
 
       <View className="mt-3 flex-row items-center justify-between gap-3 border-t border-slate-300 pt-1.5">
         <Text className="flex-1 text-[6.5px] text-slate-500" numberOfLines={1}>
-          {scoresheetFooterTitle}
+          {data.footerTitle}
         </Text>
         <Text className="text-[6.5px] text-slate-500">Page 2 of 2</Text>
       </View>

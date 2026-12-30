@@ -25,7 +25,10 @@ import type {
   HTTPValidationError
 } from '../../models';
 
+import { apiClient } from '../../../client';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
@@ -67,23 +70,16 @@ export const getDashboardUrl = () => {
 /**
  * @summary Dashboard
  */
-export const dashboard = async ( options?: RequestInit): Promise<dashboardResponse> => {
+export const dashboard = async ( options?: Parameters<typeof apiClient>[1]): Promise<dashboardResponse> => {
 
-  const res = await fetch(getDashboardUrl(),
+  return apiClient<dashboardResponse>(getDashboardUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: dashboardResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as dashboardResponse
-}
+);}
 
 
 
@@ -97,16 +93,16 @@ export const getDashboardQueryKey = () => {
     }
 
 
-export const getDashboardQueryOptions = <TData = Awaited<ReturnType<typeof dashboard>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof dashboard>>, TError, TData>>, fetch?: RequestInit}
+export const getDashboardQueryOptions = <TData = Awaited<ReturnType<typeof dashboard>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof dashboard>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getDashboardQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof dashboard>>> = ({ signal }) => dashboard({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof dashboard>>> = ({ signal }) => dashboard({ signal, ...requestOptions });
 
 
 
@@ -127,7 +123,7 @@ export function useDashboard<TData = Awaited<ReturnType<typeof dashboard>>, TErr
           TError,
           Awaited<ReturnType<typeof dashboard>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboard>>, TError> }
 /** @summary Dashboard */
@@ -138,17 +134,17 @@ export function useDashboard<TData = Awaited<ReturnType<typeof dashboard>>, TErr
           TError,
           Awaited<ReturnType<typeof dashboard>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboard>>, TError> }
 /** @summary Dashboard */
 export function useDashboard<TData = Awaited<ReturnType<typeof dashboard>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof dashboard>>, TError, TData>>, fetch?: RequestInit}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof dashboard>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboard>>, TError> }
 /** @summary Dashboard */
 export function useDashboard<TData = Awaited<ReturnType<typeof dashboard>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof dashboard>>, TError, TData>>, fetch?: RequestInit}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof dashboard>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboard>>, TError> } {
 
@@ -187,23 +183,16 @@ export const getCommitteeDeskUrl = () => {
 /**
  * @summary Committee Desk
  */
-export const committeeDesk = async ( options?: RequestInit): Promise<committeeDeskResponse> => {
+export const committeeDesk = async ( options?: Parameters<typeof apiClient>[1]): Promise<committeeDeskResponse> => {
 
-  const res = await fetch(getCommitteeDeskUrl(),
+  return apiClient<committeeDeskResponse>(getCommitteeDeskUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: committeeDeskResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as committeeDeskResponse
-}
+);}
 
 
 
@@ -217,16 +206,16 @@ export const getCommitteeDeskQueryKey = () => {
     }
 
 
-export const getCommitteeDeskQueryOptions = <TData = Awaited<ReturnType<typeof committeeDesk>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof committeeDesk>>, TError, TData>>, fetch?: RequestInit}
+export const getCommitteeDeskQueryOptions = <TData = Awaited<ReturnType<typeof committeeDesk>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof committeeDesk>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getCommitteeDeskQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof committeeDesk>>> = ({ signal }) => committeeDesk({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof committeeDesk>>> = ({ signal }) => committeeDesk({ signal, ...requestOptions });
 
 
 
@@ -247,7 +236,7 @@ export function useCommitteeDesk<TData = Awaited<ReturnType<typeof committeeDesk
           TError,
           Awaited<ReturnType<typeof committeeDesk>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof committeeDesk>>, TError> }
 /** @summary Committee Desk */
@@ -258,17 +247,17 @@ export function useCommitteeDesk<TData = Awaited<ReturnType<typeof committeeDesk
           TError,
           Awaited<ReturnType<typeof committeeDesk>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof committeeDesk>>, TError> }
 /** @summary Committee Desk */
 export function useCommitteeDesk<TData = Awaited<ReturnType<typeof committeeDesk>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof committeeDesk>>, TError, TData>>, fetch?: RequestInit}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof committeeDesk>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof committeeDesk>>, TError> }
 /** @summary Committee Desk */
 export function useCommitteeDesk<TData = Awaited<ReturnType<typeof committeeDesk>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof committeeDesk>>, TError, TData>>, fetch?: RequestInit}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof committeeDesk>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof committeeDesk>>, TError> } {
 
@@ -321,23 +310,16 @@ export const getGlobalSearchUrl = (params: GlobalSearchParams,) => {
 /**
  * @summary Global Search
  */
-export const globalSearch = async (params: GlobalSearchParams, options?: RequestInit): Promise<globalSearchResponse> => {
+export const globalSearch = async (params: GlobalSearchParams, options?: Parameters<typeof apiClient>[1]): Promise<globalSearchResponse> => {
 
-  const res = await fetch(getGlobalSearchUrl(params),
+  return apiClient<globalSearchResponse>(getGlobalSearchUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: globalSearchResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as globalSearchResponse
-}
+);}
 
 
 
@@ -351,16 +333,16 @@ export const getGlobalSearchQueryKey = (params?: GlobalSearchParams,) => {
     }
 
 
-export const getGlobalSearchQueryOptions = <TData = Awaited<ReturnType<typeof globalSearch>>, TError = HTTPValidationError>(params: GlobalSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof globalSearch>>, TError, TData>>, fetch?: RequestInit}
+export const getGlobalSearchQueryOptions = <TData = Awaited<ReturnType<typeof globalSearch>>, TError = HTTPValidationError>(params: GlobalSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof globalSearch>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGlobalSearchQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof globalSearch>>> = ({ signal }) => globalSearch(params, { signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof globalSearch>>> = ({ signal }) => globalSearch(params, { signal, ...requestOptions });
 
 
 
@@ -381,7 +363,7 @@ export function useGlobalSearch<TData = Awaited<ReturnType<typeof globalSearch>>
           TError,
           Awaited<ReturnType<typeof globalSearch>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof globalSearch>>, TError> }
 /** @summary Global Search */
@@ -392,17 +374,17 @@ export function useGlobalSearch<TData = Awaited<ReturnType<typeof globalSearch>>
           TError,
           Awaited<ReturnType<typeof globalSearch>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof globalSearch>>, TError> }
 /** @summary Global Search */
 export function useGlobalSearch<TData = Awaited<ReturnType<typeof globalSearch>>, TError = HTTPValidationError>(
- params: GlobalSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof globalSearch>>, TError, TData>>, fetch?: RequestInit}
+ params: GlobalSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof globalSearch>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof globalSearch>>, TError> }
 /** @summary Global Search */
 export function useGlobalSearch<TData = Awaited<ReturnType<typeof globalSearch>>, TError = HTTPValidationError>(
- params: GlobalSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof globalSearch>>, TError, TData>>, fetch?: RequestInit}
+ params: GlobalSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof globalSearch>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof globalSearch>>, TError> } {
 
@@ -441,23 +423,16 @@ export const getLookupsUrl = () => {
 /**
  * @summary Lookups
  */
-export const lookups = async ( options?: RequestInit): Promise<lookupsResponse> => {
+export const lookups = async ( options?: Parameters<typeof apiClient>[1]): Promise<lookupsResponse> => {
 
-  const res = await fetch(getLookupsUrl(),
+  return apiClient<lookupsResponse>(getLookupsUrl(),
   {
     ...options,
     method: 'GET'
 
 
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: lookupsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as lookupsResponse
-}
+);}
 
 
 
@@ -471,16 +446,16 @@ export const getLookupsQueryKey = () => {
     }
 
 
-export const getLookupsQueryOptions = <TData = Awaited<ReturnType<typeof lookups>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lookups>>, TError, TData>>, fetch?: RequestInit}
+export const getLookupsQueryOptions = <TData = Awaited<ReturnType<typeof lookups>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lookups>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getLookupsQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof lookups>>> = ({ signal }) => lookups({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof lookups>>> = ({ signal }) => lookups({ signal, ...requestOptions });
 
 
 
@@ -501,7 +476,7 @@ export function useLookups<TData = Awaited<ReturnType<typeof lookups>>, TError =
           TError,
           Awaited<ReturnType<typeof lookups>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof lookups>>, TError> }
 /** @summary Lookups */
@@ -512,17 +487,17 @@ export function useLookups<TData = Awaited<ReturnType<typeof lookups>>, TError =
           TError,
           Awaited<ReturnType<typeof lookups>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof lookups>>, TError> }
 /** @summary Lookups */
 export function useLookups<TData = Awaited<ReturnType<typeof lookups>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lookups>>, TError, TData>>, fetch?: RequestInit}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lookups>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof lookups>>, TError> }
 /** @summary Lookups */
 export function useLookups<TData = Awaited<ReturnType<typeof lookups>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lookups>>, TError, TData>>, fetch?: RequestInit}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lookups>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof lookups>>, TError> } {
 

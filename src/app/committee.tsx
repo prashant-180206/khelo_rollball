@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 
 import { AuthRequired } from '@/components/auth/auth-required';
 import { InitialsAvatar, RoleBadge, StatusPill } from '@/components/auth/role-badge';
@@ -13,6 +14,8 @@ import { PageHeading, SectionTitle, StatTile } from '@/components/ui/page-headin
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { useAuth } from '@/context/auth-context';
 import { useTournament } from '@/context/tournament-context';
+import { getGetScoresheetQueryKey, getGetScoresheetQueryOptions, useVerifyScoresheet } from '@/api/generated/endpoints';
+import { responseData } from '@/api/response';
 import {
   ROLE_LIST,
   ROLE_META,
@@ -28,11 +31,27 @@ type ReviewAction = 'approve' | 'changes' | 'reset';
 export default function CommitteeScreen() {
   const { user, teams, users, players, updateTeamStatus, teamName } = useAuth();
   const { fixtures } = useTournament();
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; message: string } | null>(null);
   const [reviewTeam, setReviewTeam] = useState<TeamInfo | null>(null);
   const [reviewAction, setReviewAction] = useState<ReviewAction>('approve');
   const [reviewNote, setReviewNote] = useState('');
-  const [verifiedMatches, setVerifiedMatches] = useState<string[]>([]);
+  const completedFixtures = fixtures.filter((fixture) => fixture.status === 'completed');
+  const queryClient = useQueryClient();
+  const verifyScoresheet = useVerifyScoresheet();
+  const scoresheetQueries = useQueries({
+    queries: completedFixtures.map((fixture) =>
+      getGetScoresheetQueryOptions(fixture.id, { query: { enabled: Boolean(user) } }),
+    ),
+  });
+  const verifiedFixtures = new Set(
+    completedFixtures
+      .filter(
+        (_, index) =>
+          responseData<{ status: string }>(scoresheetQueries[index]?.data)?.status ===
+          'VerifiedLocked',
+      )
+      .map((fixture) => fixture.id),
+  );
 
   if (!user) {
     return <AuthRequired title="Sign in for the committee desk" />;
@@ -55,7 +74,6 @@ export default function CommitteeScreen() {
 
   const pendingTeams = teams.filter((team) => team.status !== 'approved');
   const approvedTeams = teams.filter((team) => team.status === 'approved');
-  const completedFixtures = fixtures.filter((fixture) => fixture.status === 'completed');
   const roleCounts = Object.fromEntries(
     ROLE_ORDER.map((role) => [role, users.filter((item) => item.role === role).length]),
   ) as Record<UserRole, number>;
@@ -66,33 +84,48 @@ export default function CommitteeScreen() {
     setReviewNote(team.committeeNote ?? '');
   };
 
-  const submitReview = () => {
+  const submitReview = async () => {
     if (!reviewTeam) return;
-    if (reviewAction === 'approve') {
-      updateTeamStatus(
-        reviewTeam.id,
-        'approved',
-        reviewNote.trim() || 'Registration approved by the match handling committee.',
-      );
-      setNotice(`${reviewTeam.name} is approved for competition entry.`);
-    } else if (reviewAction === 'changes') {
-      const note = reviewNote.trim() || 'Please update the highlighted registration details.';
-      updateTeamStatus(reviewTeam.id, 'changes_requested', note);
-      setNotice(`Changes requested from ${reviewTeam.name}.`);
-    } else {
-      updateTeamStatus(
-        reviewTeam.id,
-        'pending',
-        reviewNote.trim() || 'Registration reopened for review.',
-      );
-      setNotice(`${reviewTeam.name} moved back to pending review.`);
+    try {
+      if (reviewAction === 'approve') {
+        await updateTeamStatus(
+          reviewTeam.id,
+          'approved',
+          reviewNote.trim() || 'Registration approved by the match handling committee.',
+        );
+        setNotice({ tone: 'success', message: `${reviewTeam.name} is approved for competition entry.` });
+      } else if (reviewAction === 'changes') {
+        const note = reviewNote.trim() || 'Please update the highlighted registration details.';
+        await updateTeamStatus(reviewTeam.id, 'changes_requested', note);
+        setNotice({ tone: 'success', message: `Changes requested from ${reviewTeam.name}.` });
+      } else {
+        await updateTeamStatus(
+          reviewTeam.id,
+          'pending',
+          reviewNote.trim() || 'Registration reopened for review.',
+        );
+        setNotice({ tone: 'success', message: `${reviewTeam.name} moved back to pending review.` });
+      }
+      setReviewTeam(null);
+    } catch (requestError) {
+      setNotice({
+        tone: 'danger',
+        message: requestError instanceof Error ? requestError.message : 'Unable to save team review.',
+      });
     }
-    setReviewTeam(null);
   };
 
-  const verifyResult = (matchId: string, matchNo: string) => {
-    setVerifiedMatches((current) => [...current, matchId]);
-    setNotice(`Match #${matchNo} result verified and locked.`);
+  const verifyResult = async (matchId: string, matchNo: string) => {
+    try {
+      await verifyScoresheet.mutateAsync({ matchId });
+      await queryClient.invalidateQueries({ queryKey: getGetScoresheetQueryKey(matchId) });
+      setNotice({ tone: 'success', message: `Match #${matchNo} scoresheet verified and locked.` });
+    } catch (requestError) {
+      setNotice({
+        tone: 'danger',
+        message: requestError instanceof Error ? requestError.message : 'Unable to verify this scoresheet.',
+      });
+    }
   };
 
   return (
@@ -116,7 +149,7 @@ export default function CommitteeScreen() {
           }
         />
 
-        {notice ? <Notice tone="success" title="Committee action recorded" message={notice} /> : null}
+        {notice ? <Notice tone={notice.tone} title={notice.tone === 'success' ? 'Committee action recorded' : 'Committee action failed'} message={notice.message} /> : null}
 
         <View className="flex-row flex-wrap gap-3">
           <StatTile
@@ -139,7 +172,7 @@ export default function CommitteeScreen() {
           />
           <StatTile
             label="Verified results"
-            value={`${verifiedMatches.length}/${completedFixtures.length}`}
+            value={`${verifiedFixtures.size}/${completedFixtures.length}`}
             hint="Completed matches locked"
           />
         </View>
@@ -256,8 +289,16 @@ export default function CommitteeScreen() {
               title="Result verification"
               subtitle="Completed matches awaiting lock"
             />
-            {completedFixtures.map((fixture) => {
-              const verified = verifiedMatches.includes(fixture.id);
+            {scoresheetQueries.some((query) => query.error) ? (
+              <Notice
+                tone="danger"
+                title="Could not load scoresheet status"
+                message="Refresh the committee desk before verifying completed matches."
+              />
+            ) : null}
+            {completedFixtures.map((fixture, index) => {
+              const verified = verifiedFixtures.has(fixture.id);
+              const statusQuery = scoresheetQueries[index];
               return (
                 <View
                   key={fixture.id}
@@ -280,6 +321,16 @@ export default function CommitteeScreen() {
                         label="Verified & locked"
                         className="border-emerald-200 bg-emerald-50 text-emerald-700"
                       />
+                    ) : statusQuery?.isError ? (
+                      <StatusPill
+                        label="Status unavailable"
+                        className="border-red-200 bg-red-50 text-red-700"
+                      />
+                    ) : statusQuery?.isLoading ? (
+                      <StatusPill
+                        label="Loading status"
+                        className="border-blue-200 bg-blue-50 text-blue-700"
+                      />
                     ) : (
                       <StatusPill
                         label="Provisional"
@@ -292,8 +343,8 @@ export default function CommitteeScreen() {
                       label={verified ? 'Result locked' : 'Verify & lock result'}
                       variant={verified ? 'ghost' : 'primary'}
                       className="h-9"
-                      disabled={verified}
-                      onPress={() => verifyResult(fixture.id, fixture.matchNo)}
+                      disabled={verified || statusQuery?.isError || statusQuery?.isLoading}
+                      onPress={() => void verifyResult(fixture.id, fixture.matchNo)}
                     />
                     <Button
                       label="Open scoresheet"
@@ -355,7 +406,7 @@ export default function CommitteeScreen() {
                     : 'Reopen'
               }
               variant="primary"
-              onPress={submitReview}
+              onPress={() => void submitReview()}
             />
           </>
         }

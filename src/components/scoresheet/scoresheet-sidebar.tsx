@@ -1,16 +1,12 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/card';
-import { SignatureScribble } from '@/components/scoresheet/signature-scribble';
-import {
-  scoresheetMeta,
-  scoresheetSignOffs,
-  type SignOff,
-} from '@/lib/scoresheet-data';
+import type { ScoresheetData } from '@/lib/scoresheet-data';
 
 type ScoresheetSidebarProps = {
   signedIds: string[];
   locked: boolean;
+  data: ScoresheetData;
   onSign: (id: string) => void;
   onVerify: () => void;
 };
@@ -49,12 +45,15 @@ function PencilIcon() {
 export function ScoresheetSidebar({
   signedIds,
   locked,
+  data,
   onSign,
   onVerify,
 }: ScoresheetSidebarProps) {
-  const signedCount = scoresheetSignOffs.filter((item) => signedIds.includes(item.id)).length;
-  const allSigned = signedCount === scoresheetSignOffs.length;
-  const canVerify = allSigned && !locked;
+  const signedCount = data.signoffs.filter((item) => signedIds.includes(item.id)).length;
+  const allSigned = data.signoffs.length > 0 && signedCount === data.signoffs.length;
+  const checksPassed =
+    data.meta.verification.length > 0 && data.meta.verification.every((item) => item.passed);
+  const canVerify = allSigned && checksPassed && !locked;
   const verifyLabel = locked ? 'Verified & locked' : 'Verify and lock';
 
   return (
@@ -66,10 +65,10 @@ export function ScoresheetSidebar({
         </Text>
 
         <View className="mt-4 gap-3">
-          {scoresheetMeta.verification.map((item) => (
+          {data.meta.verification.map((item) => (
             <View key={item.id} className="flex-row items-center justify-between gap-2">
               <View className="flex-1 flex-row items-center gap-2">
-                <CheckCircle passed />
+                <CheckCircle passed={item.passed} />
                 <Text className="text-[12px] text-foreground-secondary" numberOfLines={1}>
                   {item.label}
                 </Text>
@@ -85,7 +84,7 @@ export function ScoresheetSidebar({
               </Text>
             </View>
             <Text className="text-[11px] font-medium text-foreground-muted">
-              {signedCount} of {scoresheetSignOffs.length}
+              {signedCount} of {data.signoffs.length}
             </Text>
           </View>
         </View>
@@ -113,12 +112,12 @@ export function ScoresheetSidebar({
         <View className="flex-row items-center justify-between">
           <Text className="text-[15px] font-semibold text-foreground">Sign-off</Text>
           <Text className="text-[13px] font-medium text-foreground-muted">
-            {signedCount}/{scoresheetSignOffs.length}
+            {signedCount}/{data.signoffs.length}
           </Text>
         </View>
 
         <View className="mt-1">
-          {scoresheetSignOffs.map((item: SignOff, index: number) => {
+          {data.signoffs.map((item, index) => {
             const signed = signedIds.includes(item.id);
             return (
               <View
@@ -134,7 +133,7 @@ export function ScoresheetSidebar({
                   </Text>
                 </View>
                 {signed ? (
-                  <SignatureScribble width={56} tone="dark" />
+                  <Text className="text-[11px] font-semibold text-emerald-700">Signed</Text>
                 ) : (
                   <Pressable
                     onPress={() => onSign(item.id)}

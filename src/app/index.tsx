@@ -7,14 +7,13 @@ import { Card } from '@/components/ui/card';
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { SectionCard } from '@/components/ui/section-card';
 import { useAuth } from '@/context/auth-context';
+import { useTournament } from '@/context/tournament-context';
+import { useActiveMatch } from '@/hooks/use-active-match';
 import {
-  EVENT_NAME,
-  EVENT_VENUE,
   ROLE_LIST,
   ROLE_META,
   type PermissionKey,
 } from '@/lib/auth-data';
-import { matchMeta } from '@/lib/match-data';
 
 function HeroAction({
   label,
@@ -91,11 +90,8 @@ const steps = [
 ];
 
 const projectDetails: { label: string; value: string }[] = [
-  { label: 'Competition', value: EVENT_NAME },
-  { label: 'Venue', value: EVENT_VENUE },
   { label: 'Sport', value: 'Roll Ball · 6-a-side · 40 m × 20 m court' },
   { label: 'Categories', value: 'Men & Women · Senior, Junior, Sub-Junior, Mini' },
-  { label: 'Current fixture', value: `${matchMeta.stage} · Match #${matchMeta.matchNo} · ${matchMeta.date} ${matchMeta.startTime}` },
   { label: 'Platform', value: 'Expo / React Native · iOS, Android & web' },
 ];
 
@@ -107,6 +103,13 @@ const permissionGroups: { role: keyof typeof ROLE_META; permissions: PermissionK
 
 export default function StartScreen() {
   const { user } = useAuth();
+  const { tournament } = useTournament();
+  const { match } = useActiveMatch();
+  const competitionLabel = tournament.name || 'Roll Ball Competition';
+  const currentFixture = match
+    ? `${match.meta.stage} · Match #${match.meta.matchNo} · ${match.meta.date || 'Date TBD'} ${match.meta.startTime}`
+    : 'No match selected';
+  const currentVenue = match?.meta.venue || tournament.primaryVenue || 'Venue not set';
 
   return (
     <ScreenShell tone="light" contentClassName="pb-16">
@@ -116,7 +119,7 @@ export default function StartScreen() {
             <View className="flex-1 gap-5">
               <View className="self-start rounded-full border border-white/15 bg-white/5 px-3 py-1">
                 <Text className="text-[11px] font-semibold uppercase tracking-[1.5px] text-white/70">
-                  {EVENT_NAME}
+                  {competitionLabel}
                 </Text>
               </View>
               <View className="gap-3">
@@ -172,10 +175,10 @@ export default function StartScreen() {
                 Project at a glance
               </Text>
               {[
-                ['Competition', matchMeta.competition],
-                ['Venue', matchMeta.venue],
-                ['Match day', `${matchMeta.date} · ${matchMeta.startTime}`],
-                ['Category', `${matchMeta.category} · ${matchMeta.ageGroup}`],
+                ['Competition', match?.meta.competition || competitionLabel],
+                ['Venue', currentVenue],
+                ['Match day', match ? `${match.meta.date || 'TBD'} · ${match.meta.startTime || 'TBD'}` : 'No match selected'],
+                ['Category', match ? `${match.meta.category} · ${match.meta.ageGroup}` : 'Not set'],
                 ['User roles', '5 role-based workspaces'],
               ].map(([label, value]) => (
                 <View key={label} className="gap-0.5 border-t border-white/10 pt-3 first:border-t-0 first:pt-0">
@@ -303,7 +306,12 @@ export default function StartScreen() {
 
           <SectionCard title="Project information" subtitle="Match Centre" className="flex-1">
             <View>
-              {projectDetails.map((row) => (
+              {[
+                { label: 'Competition', value: competitionLabel },
+                { label: 'Venue', value: currentVenue },
+                { label: 'Current fixture', value: currentFixture },
+                ...projectDetails,
+              ].map((row) => (
                 <View
                   key={row.label}
                   className="flex-row items-start justify-between gap-4 border-b border-border py-3 last:border-b-0"

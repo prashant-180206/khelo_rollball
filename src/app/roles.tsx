@@ -112,7 +112,7 @@ export default function RolesScreen() {
     setInviteOpen(true);
   };
 
-  const submitInvite = () => {
+  const submitInvite = async () => {
     if (!inviteName.trim()) {
       setInviteError('Enter the member’s full name.');
       return;
@@ -126,7 +126,7 @@ export default function RolesScreen() {
       setInviteError('Select a team for this role.');
       return;
     }
-    const result = inviteUser({
+    const result = await inviteUser({
       name: inviteName,
       email: inviteEmail,
       phone: invitePhone,

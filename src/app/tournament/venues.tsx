@@ -11,6 +11,7 @@ import { ModalSheet } from '@/components/ui/modal-sheet';
 import { Notice } from '@/components/ui/notice';
 import { PageHeading, SectionTitle, StatTile } from '@/components/ui/page-heading';
 import { ScreenShell } from '@/components/ui/screen-shell';
+import { getErrorMessage } from '@/api/client';
 import { useAuth } from '@/context/auth-context';
 import { useTournament } from '@/context/tournament-context';
 import { hasPermission } from '@/lib/auth-data';
@@ -31,7 +32,7 @@ export default function TournamentVenuesScreen() {
   const initialFixture = fixtureId ? fixtures.find((fixture) => fixture.id === fixtureId) : undefined;
   const [venueName, setVenueName] = useState('');
   const [venueCity, setVenueCity] = useState('');
-  const [venueCourts, setVenueCourts] = useState('Court 1, Court 2');
+  const [venueCourts, setVenueCourts] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,7 +88,7 @@ export default function TournamentVenuesScreen() {
     ? (fixtures.find((fixture) => fixture.id === editingId) ?? null)
     : null;
 
-  const submitVenue = () => {
+  const submitVenue = async () => {
     if (!venueName.trim()) {
       setError('Enter a venue name.');
       setMessage(null);
@@ -97,20 +98,21 @@ export default function TournamentVenuesScreen() {
       .split(',')
       .map((court) => court.trim())
       .filter(Boolean);
-    const venue = addVenue({
-      name: venueName,
-      city: venueCity,
-      courts,
-    });
-    setVenueName('');
-    setVenueCity('');
-    setVenueCourts('Court 1, Court 2');
-    setError(null);
-    setMessage(
-      `${venue.name} is available for fixture scheduling${
-        venue.courts.length ? ` (${venue.courts.join(', ')})` : ''
-      }.`,
-    );
+    try {
+      const venue = await addVenue({ name: venueName, city: venueCity, courts });
+      setVenueName('');
+      setVenueCity('');
+      setVenueCourts('');
+      setError(null);
+      setMessage(
+        `${venue.name} is available for fixture scheduling${
+          venue.courts.length ? ` (${venue.courts.join(', ')})` : ''
+        }.`,
+      );
+    } catch (saveError) {
+      setError(getErrorMessage(saveError, 'Could not add venue.'));
+      setMessage(null);
+    }
   };
 
   const openSchedule = (targetId: string) => {
@@ -140,7 +142,7 @@ export default function TournamentVenuesScreen() {
     setScheduleError(null);
   };
 
-  const saveSchedule = () => {
+  const saveSchedule = async () => {
     if (!editingId) return;
     if (!scheduleDate.trim() || !isValidIsoDate(scheduleDate.trim())) {
       setScheduleError('Enter a fixture date in YYYY-MM-DD format.');
@@ -155,19 +157,23 @@ export default function TournamentVenuesScreen() {
       return;
     }
     const court = scheduleCourt.trim() || venues.find((venue) => venue.name === scheduleVenue.trim())?.courts[0] || 'Court 1';
-    updateFixture(editingId, {
-      date: scheduleDate.trim(),
-      time: scheduleTime.trim(),
-      venue: scheduleVenue.trim(),
-      court,
-    });
-    const fixture = fixtures.find((item) => item.id === editingId);
-    setMessage(
-      `Match #${fixture?.matchNo ?? ''} scheduled for ${scheduleDate.trim()} at ${scheduleTime.trim()}, ${scheduleVenue.trim()} (${court}).`,
-    );
-    setEditingId(null);
-    setScheduleError(null);
-    setError(null);
+    try {
+      await updateFixture(editingId, {
+        date: scheduleDate.trim(),
+        time: scheduleTime.trim(),
+        venue: scheduleVenue.trim(),
+        court,
+      });
+      const fixture = fixtures.find((item) => item.id === editingId);
+      setMessage(
+        `Match #${fixture?.matchNo ?? ''} scheduled for ${scheduleDate.trim()} at ${scheduleTime.trim()}, ${scheduleVenue.trim()} (${court}).`,
+      );
+      setEditingId(null);
+      setScheduleError(null);
+      setError(null);
+    } catch (saveError) {
+      setScheduleError(getErrorMessage(saveError, 'Could not schedule this match.'));
+    }
   };
 
   return (
@@ -264,9 +270,14 @@ export default function TournamentVenuesScreen() {
                       label="Remove"
                       variant="ghost"
                       className="h-8 px-3"
-                      onPress={() => {
-                        removeVenue(venue.id);
-                        setMessage(`${venue.name} removed from tournament venues.`);
+                      onPress={async () => {
+                        try {
+                          await removeVenue(venue.id);
+                          setMessage(`${venue.name} removed from tournament venues.`);
+                          setError(null);
+                        } catch (removeError) {
+                          setError(getErrorMessage(removeError, 'Could not remove venue.'));
+                        }
                       }}
                     />
                   </View>

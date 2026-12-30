@@ -1,6 +1,9 @@
 import { useCallback, useState } from 'react';
 import { Alert, Platform, ScrollView, View, type LayoutChangeEvent } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
 
+import { AuthRequired } from '@/components/auth/auth-required';
+import { Notice } from '@/components/ui/notice';
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { ScoresheetSidebar } from '@/components/scoresheet/scoresheet-sidebar';
 import { ScoresheetToolbar } from '@/components/scoresheet/scoresheet-toolbar';
@@ -10,8 +13,10 @@ import {
   ScoresheetPageOne,
   ScoresheetPageTwo,
 } from '@/components/scoresheet/paper-document';
-import { scoresheetSignOffs } from '@/lib/scoresheet-data';
 import { downloadScoresheetPdf, printScoresheet } from '@/lib/scoresheet-pdf';
+import { getGetScoresheetQueryKey, useUpdateSignoff, useVerifyScoresheet } from '@/api/generated/endpoints';
+import { useAuth } from '@/context/auth-context';
+import { useActiveScoresheet } from '@/hooks/use-active-scoresheet';
 
 const MIN_ZOOM = 0.4;
 const MAX_ZOOM = 1.5;
@@ -22,10 +27,12 @@ function errorMessage(error: unknown) {
 }
 
 export default function ScoresheetScreen() {
-  const [signedIds, setSignedIds] = useState<string[]>(() =>
-    scoresheetSignOffs.filter((item) => item.initiallySigned).map((item) => item.id),
-  );
-  const [locked, setLocked] = useState(false);
+  const { user } = useAuth();
+  const { match, sheet, data, isLoading, error } = useActiveScoresheet();
+  const queryClient = useQueryClient();
+  const updateSignoff = useUpdateSignoff();
+  const verifyScoresheet = useVerifyScoresheet();
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<'print' | 'pdf' | null>(null);
   const [canvasWidth, setCanvasWidth] = useState(0);
   const [manualZoom, setManualZoom] = useState<number | null>(null);
@@ -35,21 +42,42 @@ export default function ScoresheetScreen() {
     Math.max(MIN_ZOOM, canvasWidth > 0 ? (canvasWidth - 8) / SHEET_WIDTH : 1),
   );
   const zoom = manualZoom ?? fitScale;
-  const signedCount = scoresheetSignOffs.filter((item) => signedIds.includes(item.id)).length;
-  const allSigned = signedCount === scoresheetSignOffs.length;
+  const signedIds = data?.signoffs.filter((item) => item.initiallySigned).map((item) => item.id) ?? [];
+  const locked = sheet?.status === 'VerifiedLocked';
+  const invalidateSheet = useCallback(() => {
+    if (match) void queryClient.invalidateQueries({ queryKey: getGetScoresheetQueryKey(match.id) });
+  }, [match, queryClient]);
 
   const handleCanvasLayout = useCallback((event: LayoutChangeEvent) => {
     const width = event.nativeEvent.layout.width;
     setCanvasWidth((current) => (Math.abs(current - width) > 1 ? width : current));
   }, []);
 
-  const handleSign = useCallback((id: string) => {
-    setSignedIds((current) => (current.includes(id) ? current : [...current, id]));
-  }, []);
+  const handleSign = useCallback(async (id: string) => {
+    if (!match || !user) return;
+    try {
+      await updateSignoff.mutateAsync({
+        matchId: match.id,
+        signoffId: id,
+        data: { is_signed: true, signer_name: user.name },
+      });
+      invalidateSheet();
+      setNotice('Sign-off saved.');
+    } catch (requestError) {
+      setNotice(errorMessage(requestError));
+    }
+  }, [invalidateSheet, match, updateSignoff, user]);
 
-  const handleVerify = useCallback(() => {
-    if (allSigned) setLocked(true);
-  }, [allSigned]);
+  const handleVerify = useCallback(async () => {
+    if (!match || !data || !data.signoffs.length || signedIds.length !== data.signoffs.length) return;
+    try {
+      await verifyScoresheet.mutateAsync({ matchId: match.id });
+      invalidateSheet();
+      setNotice('Scoresheet verified and locked.');
+    } catch (requestError) {
+      setNotice(errorMessage(requestError));
+    }
+  }, [data, invalidateSheet, match, signedIds.length, verifyScoresheet]);
 
   const zoomBy = (direction: 1 | -1) => {
     const base = manualZoom ?? fitScale;
@@ -73,7 +101,8 @@ export default function ScoresheetScreen() {
     if (busy) return;
     setBusy('print');
     try {
-      await printScoresheet({ signedIds, locked });
+      if (!data) return;
+      await printScoresheet({ data, signedIds, locked });
     } catch (error) {
       showError('Unable to print scoresheet', error);
     } finally {
@@ -85,7 +114,8 @@ export default function ScoresheetScreen() {
     if (busy) return;
     setBusy('pdf');
     try {
-      await downloadScoresheetPdf({ signedIds, locked });
+      if (!data) return;
+      await downloadScoresheetPdf({ data, signedIds, locked });
     } catch (error) {
       showError('Unable to generate PDF', error);
     } finally {
@@ -93,13 +123,35 @@ export default function ScoresheetScreen() {
     }
   };
 
+  if (!user) return <AuthRequired title="Sign in to open the official scoresheet" />;
+
+  if (error || !data) {
+    return (
+      <ScreenShell tone="light">
+        <Notice
+          tone={error ? 'danger' : 'info'}
+          title={error ? 'Could not load scoresheet data' : isLoading ? 'Loading scoresheet' : 'No match available'}
+          message={
+            error instanceof Error
+              ? error.message
+              : isLoading
+                ? 'Scoresheet details will appear when the API responds.'
+                : 'Create or schedule a match before opening the scoresheet.'
+          }
+        />
+      </ScreenShell>
+    );
+  }
+
   return (
     <ScreenShell tone="light" maxWidth={1680} contentClassName="pb-16">
       <View className="gap-4">
+        {notice ? <Notice tone="info" message={notice} /> : null}
         <ScoresheetToolbar
           zoom={zoom}
           busy={busy}
           locked={locked}
+          data={data}
           onZoomIn={() => zoomBy(1)}
           onZoomOut={() => zoomBy(-1)}
           onResetZoom={() => setManualZoom(null)}
@@ -116,10 +168,10 @@ export default function ScoresheetScreen() {
             >
               <View className="gap-5 py-2">
                 <SheetCanvas scale={zoom}>
-                  <ScoresheetPageOne signedIds={signedIds} locked={locked} />
+                  <ScoresheetPageOne data={data} signedIds={signedIds} locked={locked} />
                 </SheetCanvas>
                 <SheetCanvas scale={zoom}>
-                  <ScoresheetPageTwo />
+                  <ScoresheetPageTwo data={data} />
                 </SheetCanvas>
               </View>
             </ScrollView>
@@ -129,6 +181,7 @@ export default function ScoresheetScreen() {
             <ScoresheetSidebar
               signedIds={signedIds}
               locked={locked}
+              data={data}
               onSign={handleSign}
               onVerify={handleVerify}
             />
