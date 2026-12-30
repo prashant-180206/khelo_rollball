@@ -3,8 +3,6 @@ import { Link } from 'expo-router';
 
 import { setupSteps } from '@/lib/match-data';
 
-type StepRoute = '/' | '/setup/rules' | '/setup/teams' | '/setup/officials';
-
 type SetupStepperProps = {
   activeId: string;
 };
@@ -18,7 +16,7 @@ export function SetupStepper({ activeId }: SetupStepperProps) {
         const active = step.id === activeId;
         const done = index < activeIndex;
         return (
-          <Link key={step.id} href={step.route as StepRoute} asChild>
+          <Link key={step.id} href={step.route as never} asChild>
             <View className={`flex-row items-center gap-3 rounded-lg px-3 py-2.5 ${active ? 'bg-accent-soft' : ''}`}>
               <View
                 className={`h-7 w-7 items-center justify-center rounded-full border ${

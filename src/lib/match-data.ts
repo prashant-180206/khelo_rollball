@@ -43,7 +43,7 @@ export const setupSteps: SetupStep[] = [
     number: '1',
     title: 'Match details',
     subtitle: 'Competition, venue, toss',
-    route: '/',
+    route: '/setup',
   },
   {
     id: 'rules',

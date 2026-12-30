@@ -1,0 +1,23 @@
+[project]
+name = "khelo_rollball_backend"
+version = "0.1.0"
+description = "fastapi backend for khelo rollball"
+readme = "README.md"
+authors = [
+    { email = "prashantsuthar.1802@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "alembic>=1.14",
+    "bcrypt>=4.2",
+    "fastapi>=0.115",
+    "pydantic>=2.10",
+    "pymysql>=1.1",
+    "python-dotenv>=1.0",
+    "python-jose[cryptography]>=3.4",
+    "sqlalchemy>=2.0",
+    "uvicorn[standard]>=0.34",
+]
+
+[project.scripts]
+backend = "backend:main"

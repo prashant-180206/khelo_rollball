@@ -1,12 +1,13 @@
 import { Text, View } from 'react-native';
 import { Link } from 'expo-router';
 
-import { awayTeam, homeTeam, matchMeta } from '@/lib/match-data';
+import { awayTeam, homeTeam } from '@/lib/match-data';
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { SectionCard } from '@/components/ui/section-card';
 import { Field } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 import { SetupStepper } from '@/components/match/setup-stepper';
+import { useTournament } from '@/context/tournament-context';
 
 const players = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 
@@ -36,11 +37,13 @@ function TeamCard({ name, color }: { name: string; color: string }) {
 }
 
 export default function SetupTeamsScreen() {
+  const { competitionHelper } = useTournament();
+
   return (
     <ScreenShell tone="light">
       <View className="gap-5">
         <View className="gap-1">
-          <Text className="text-[13px] text-foreground-muted">{matchMeta.competition}</Text>
+          <Text className="text-[13px] text-foreground-muted">{competitionHelper.competition}</Text>
           <Text className="text-2xl font-semibold tracking-tight text-foreground">Match setup</Text>
         </View>
 
@@ -48,8 +51,8 @@ export default function SetupTeamsScreen() {
           <SetupStepper activeId="teams" />
 
           <View className="flex-1 gap-4">
-            <TeamCard name={homeTeam.name} color={homeTeam.color} />
-            <TeamCard name={awayTeam.name} color={awayTeam.color} />
+            <TeamCard name={competitionHelper.homeTeam} color={homeTeam.color} />
+            <TeamCard name={competitionHelper.awayTeam} color={awayTeam.color} />
 
             <View className="mt-2 flex-row items-center justify-between border-t border-border pt-4">
               <Link href="/setup/rules" asChild>

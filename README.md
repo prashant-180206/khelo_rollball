@@ -16,7 +16,21 @@ The app is designed as a mobile-first, responsive match operations console that 
 
 | Screen | Route | Theme | Purpose |
 | --- | --- | --- | --- |
-| Match setup — details | `/` | Light | Competition, venue, schedule, toss |
+| Start / project overview | `/` | Light | Project details, features, roles, auth entry points |
+| Team admin sign up | `/auth/signup` | Light | Three-step team admin account and team registration |
+| Sign in | `/auth/login` | Light | Role accounts and demo logins |
+| Forgot password | `/auth/forgot-password` | Light | Password reset request |
+| Workspace dashboard | `/dashboard` | Light | Role-aware home with stats and quick actions |
+| Team information | `/team` | Light | View/edit team profile and registration status |
+| Player roster | `/team/players` | Light | Search, filter and manage registered players |
+| Register / edit player | `/team/players/register` | Light | Player registration form with validation |
+| Roles & users | `/roles` | Light | Role cards, permission matrix, directory, invites |
+| Tournament setup | `/tournament/setup` | Light | Competition templates, age presets, team selection and random fixture generation |
+| Venues & dates | `/tournament/venues` | Light | Add venues/courts and assign fixture dates and times later |
+| Match operations | `/match-admin` | Light | Schedule fixtures and assign officials |
+| Committee desk | `/committee` | Light | Team approvals, role oversight, result verification |
+| Profile | `/profile` | Light | Account details, permissions and sign out |
+| Match setup — details | `/setup` | Light | Competition, venue, schedule, toss |
 | Match setup — rules | `/setup/rules` | Light | Timing presets, time-outs, discipline rules |
 | Match setup — teams | `/setup/teams` | Light | Team line-ups, captains, goalkeepers |
 | Match setup — officials | `/setup/officials` | Light | Officials assignment and final review |
@@ -25,11 +39,26 @@ The app is designed as a mobile-first, responsive match operations console that 
 | Scoresheet | `/scoresheet` | Light | Official scoresheet preview, verification, sign-off, print/PDF |
 | Display | `/display` | Dark | Arena-style live score display |
 
-Navigation is handled by the shared header (`src/components/ui/app-header.tsx`) with links between Setup, Timekeeper, Scorer, Scoresheet and Display, plus a live score pill on dark screens.
+Navigation is handled by the shared header (`src/components/ui/app-header.tsx`) with links between Start, Setup, Timekeeper, Scorer, Scoresheet and Display, plus role-aware workspace/sign-in controls and a live score pill on dark screens.
 
 ---
 
 ## Features
+
+### Start screen, auth & role management
+- Start screen describing the project, modules, competition details and the five user roles.
+- Team admin signup with a three-step form (account, team information, review) and validation.
+- Sign in with demo accounts for every role plus a forgot-password flow.
+- Role-based workspace for `player`, `team_admin`, `coach`, `match_admin` and `match_handling_committee`.
+- Team admin tools: edit team information, register / edit / remove players, manage availability, captaincy and status.
+- Role management: role cards, permission matrix, searchable user directory, role changes, invitations and account suspension.
+- Match admin workspace: fixture scheduling, official assignment and match status progression.
+- Tournament setup: competition templates, age-group timing presets, team selection and random fixture generation for league, knockout and group + knockout formats.
+- Venues & dates desk: tournament managers can add venues and courts, then assign dates, times and venues to generated fixtures later.
+- Competition setup helper: tournament defaults pre-fill match setup competition, venue, schedule, rules timing and team fields so match data is entered once.
+- Committee desk: team approval / change requests, role oversight and result verification.
+
+> Demo logins use password `rollball`: `teamadmin@rollball.test`, `coach@rollball.test`, `player@rollball.test`, `matchadmin@rollball.test`, `committee@rollball.test`.
 
 ### Match setup
 - Four-step stepper with progress state and direct navigation:

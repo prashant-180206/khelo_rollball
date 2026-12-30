@@ -1,20 +1,24 @@
 import { Link, usePathname } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
+import { RoleBadge } from '@/components/auth/role-badge';
+import { useAuth } from '@/context/auth-context';
 import { awayTeam, homeTeam } from '@/lib/match-data';
 import { matchState } from '@/lib/scorer-data';
 
-type NavIconType = 'setup' | 'timekeeper' | 'scorer' | 'scoresheet' | 'display';
+type NavIconType = 'home' | 'setup' | 'timekeeper' | 'scorer' | 'scoresheet' | 'display';
 
 type NavItem = {
   label: string;
-  href: '/' | '/timekeeper' | '/scorer' | '/scoresheet' | '/display';
+  href: '/' | '/tournament/setup' | '/setup' | '/timekeeper' | '/scorer' | '/scoresheet' | '/display';
   match: string;
   icon: NavIconType;
 };
 
 const navItems: NavItem[] = [
-  { label: 'Setup', href: '/', match: '/', icon: 'setup' },
+  { label: 'Start', href: '/', match: '/', icon: 'home' },
+  { label: 'Tournament', href: '/tournament/setup', match: '/tournament', icon: 'setup' },
+  { label: 'Setup', href: '/setup', match: '/setup', icon: 'setup' },
   { label: 'Timekeeper', href: '/timekeeper', match: '/timekeeper', icon: 'timekeeper' },
   { label: 'Scorer', href: '/scorer', match: '/scorer', icon: 'scorer' },
   { label: 'Scoresheet', href: '/scoresheet', match: '/scoresheet', icon: 'scoresheet' },
@@ -29,8 +33,14 @@ type AppHeaderProps = {
 
 export function AppHeader({ tone = 'light', showSync = true, showMatchPill }: AppHeaderProps) {
   const pathname = usePathname();
+  const { user } = useAuth();
   const isDark = tone === 'dark';
   const scorePill = showMatchPill ?? isDark;
+
+  const isActive = (item: NavItem) =>
+    item.href === '/'
+      ? pathname === '/'
+      : pathname === item.match || pathname.startsWith(`${item.match}/`);
 
   return (
     <View className={`border-b border-border ${isDark ? 'bg-[#101319]' : 'bg-surface'}`}>
@@ -47,18 +57,15 @@ export function AppHeader({ tone = 'light', showSync = true, showMatchPill }: Ap
             </Pressable>
           </Link>
 
-          <View className="hidden flex-1 flex-row items-center gap-1 md:flex">
+          <View className="hidden flex-1 flex-row items-center gap-0.5 lg:flex">
             {navItems.map((item) => {
-              const active =
-                item.href === '/'
-                  ? pathname === '/' || pathname.startsWith('/setup')
-                  : pathname.startsWith(item.match);
+              const active = isActive(item);
               return (
-                <Link key={item.href} href={item.href} asChild>
-                  <Pressable className="relative flex-row items-center gap-2 px-2.5 py-2.5">
+                <Link key={item.href} href={item.href as never} asChild>
+                  <Pressable className="relative flex-row items-center gap-1.5 px-2 py-2.5">
                     <NavIcon type={item.icon} active={active} />
                     <Text
-                      className={`text-sm font-medium ${
+                      className={`text-[13px] font-medium ${
                         active ? 'text-foreground' : 'text-foreground-secondary'
                       }`}
                     >
@@ -75,7 +82,7 @@ export function AppHeader({ tone = 'light', showSync = true, showMatchPill }: Ap
 
           <View className="ml-auto flex-row items-center gap-1.5 md:gap-2.5">
             {scorePill ? (
-              <View className="hidden flex-row items-center gap-2 rounded-lg border border-border bg-surface-alt px-3 py-2 lg:flex">
+              <View className="hidden flex-row items-center gap-2 rounded-lg border border-border bg-surface-alt px-3 py-2 xl:flex">
                 <View
                   className="h-2 w-2 rounded-full"
                   style={{ backgroundColor: homeTeam.color }}
@@ -94,23 +101,52 @@ export function AppHeader({ tone = 'light', showSync = true, showMatchPill }: Ap
               </View>
             ) : null}
 
-            {showSync ? (
-              <View className="flex-row items-center gap-2 px-2 py-2">
+            {showSync && !user ? (
+              <View className="hidden flex-row items-center gap-2 px-2 py-2 sm:flex">
                 <View className="h-2 w-2 rounded-full bg-emerald-400" />
                 <Text className="text-[13px] text-foreground-secondary">Live sync</Text>
               </View>
             ) : null}
 
-            <Pressable className="hidden h-8 w-8 items-center justify-center rounded-lg sm:flex">
-              <ExpandIcon />
-            </Pressable>
-            <Pressable className="hidden h-8 w-8 items-center justify-center rounded-lg sm:flex">
-              <VolumeIcon />
-            </Pressable>
+            {user ? (
+              <Link href="/dashboard" asChild>
+                <Pressable className="flex-row items-center gap-2.5 rounded-lg border border-border-strong bg-surface px-2.5 py-1.5">
+                  <View className="h-7 w-7 items-center justify-center rounded-full bg-accent">
+                    <Text className="text-[11px] font-bold text-white">
+                      {user.name
+                        .split(' ')
+                        .slice(0, 2)
+                        .map((part) => part[0]?.toUpperCase())
+                        .join('')}
+                    </Text>
+                  </View>
+                  <View className="hidden sm:flex">
+                    <Text className="max-w-[140px] text-xs font-semibold text-foreground" numberOfLines={1}>
+                      {user.name}
+                    </Text>
+                    <RoleBadge role={user.role} small />
+                  </View>
+                  <Text className="text-xs font-medium text-foreground-secondary">Workspace →</Text>
+                </Pressable>
+              </Link>
+            ) : (
+              <>
+                <Link href="/auth/login" asChild>
+                  <Pressable className="rounded-lg border border-border-strong bg-surface px-3 py-2">
+                    <Text className="text-[13px] font-semibold text-foreground">Sign in</Text>
+                  </Pressable>
+                </Link>
+                <Link href="/auth/signup" asChild>
+                  <Pressable className="hidden rounded-lg border border-accent bg-accent px-3 py-2 sm:flex">
+                    <Text className="text-[13px] font-semibold text-white">Team admin sign up</Text>
+                  </Pressable>
+                </Link>
+              </>
+            )}
           </View>
         </View>
 
-        <ScrollNav pathname={pathname} />
+        <ScrollNav isActive={isActive} />
       </View>
     </View>
   );
@@ -119,6 +155,15 @@ export function AppHeader({ tone = 'light', showSync = true, showMatchPill }: Ap
 function NavIcon({ type, active }: { type: NavIconType; active?: boolean }) {
   const ring = active ? 'border-foreground' : 'border-foreground-muted';
   const bar = active ? 'bg-foreground' : 'bg-foreground-muted';
+
+  if (type === 'home') {
+    return (
+      <View className="h-4 w-4 items-center justify-center">
+        <View className={`h-[7px] w-[11px] rounded-t-[2px] border-b-0 border-[1.5px] ${ring}`} />
+        <View className={`-mt-[1px] h-[3px] w-[13px] rounded-[1px] border-[1.5px] ${ring}`} />
+      </View>
+    );
+  }
 
   if (type === 'setup') {
     return (
@@ -177,37 +222,14 @@ function NavIcon({ type, active }: { type: NavIconType; active?: boolean }) {
   );
 }
 
-function ExpandIcon() {
+function ScrollNav({ isActive }: { isActive: (item: NavItem) => boolean }) {
+  const { user } = useAuth();
   return (
-    <View className="relative h-3.5 w-3.5">
-      <View className="absolute left-0 top-0 h-1.5 w-1.5 border-l-[1.5px] border-t-[1.5px] border-foreground-muted" />
-      <View className="absolute right-0 top-0 h-1.5 w-1.5 border-r-[1.5px] border-t-[1.5px] border-foreground-muted" />
-      <View className="absolute bottom-0 left-0 h-1.5 w-1.5 border-b-[1.5px] border-l-[1.5px] border-foreground-muted" />
-      <View className="absolute bottom-0 right-0 h-1.5 w-1.5 border-b-[1.5px] border-r-[1.5px] border-foreground-muted" />
-    </View>
-  );
-}
-
-function VolumeIcon() {
-  return (
-    <View className="h-4 w-4 flex-row items-end justify-center gap-[2px]">
-      <View className="h-[5px] w-[2px] rounded-sm bg-foreground-muted" />
-      <View className="h-[9px] w-[2px] rounded-sm bg-foreground-muted" />
-      <View className="h-[13px] w-[2px] rounded-sm bg-foreground-muted" />
-    </View>
-  );
-}
-
-function ScrollNav({ pathname }: { pathname: string }) {
-  return (
-    <View className="mt-2 flex-row flex-wrap gap-1 md:hidden">
+    <View className="mt-2 flex-row flex-wrap gap-1 lg:hidden">
       {navItems.map((item) => {
-        const active =
-          item.href === '/'
-            ? pathname === '/' || pathname.startsWith('/setup')
-            : pathname.startsWith(item.match);
+        const active = isActive(item);
         return (
-          <Link key={item.href} href={item.href} asChild>
+          <Link key={item.href} href={item.href as never} asChild>
             <Pressable
               className={`flex-row items-center gap-1.5 rounded-md px-3 py-2 ${
                 active ? 'bg-accent-soft' : 'bg-transparent'
@@ -225,6 +247,34 @@ function ScrollNav({ pathname }: { pathname: string }) {
           </Link>
         );
       })}
+      <Link href={user ? '/dashboard' : '/auth/login'} asChild>
+        <Pressable className="rounded-md px-3 py-2">
+          <Text className="text-xs font-medium text-foreground-secondary">
+            {user ? 'Workspace' : 'Sign in'}
+          </Text>
+        </Pressable>
+      </Link>
+    </View>
+  );
+}
+
+export function ExpandIcon() {
+  return (
+    <View className="relative h-3.5 w-3.5">
+      <View className="absolute left-0 top-0 h-1.5 w-1.5 border-l-[1.5px] border-t-[1.5px] border-foreground-muted" />
+      <View className="absolute right-0 top-0 h-1.5 w-1.5 border-r-[1.5px] border-t-[1.5px] border-foreground-muted" />
+      <View className="absolute bottom-0 left-0 h-1.5 w-1.5 border-b-[1.5px] border-l-[1.5px] border-foreground-muted" />
+      <View className="absolute bottom-0 right-0 h-1.5 w-1.5 border-b-[1.5px] border-r-[1.5px] border-foreground-muted" />
+    </View>
+  );
+}
+
+export function VolumeIcon() {
+  return (
+    <View className="h-4 w-4 flex-row items-end justify-center gap-[2px]">
+      <View className="h-[5px] w-[2px] rounded-sm bg-foreground-muted" />
+      <View className="h-[9px] w-[2px] rounded-sm bg-foreground-muted" />
+      <View className="h-[13px] w-[2px] rounded-sm bg-foreground-muted" />
     </View>
   );
 }

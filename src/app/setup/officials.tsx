@@ -1,12 +1,12 @@
 import { Text, View } from 'react-native';
 import { Link } from 'expo-router';
 
-import { awayTeam, homeTeam, matchMeta } from '@/lib/match-data';
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { SectionCard } from '@/components/ui/section-card';
 import { Field } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 import { SetupStepper } from '@/components/match/setup-stepper';
+import { useTournament } from '@/context/tournament-context';
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
@@ -18,11 +18,13 @@ function ReviewRow({ label, value }: { label: string; value: string }) {
 }
 
 export default function SetupOfficialsScreen() {
+  const { competitionHelper } = useTournament();
+
   return (
     <ScreenShell tone="light">
       <View className="gap-5">
         <View className="gap-1">
-          <Text className="text-[13px] text-foreground-muted">{matchMeta.competition}</Text>
+          <Text className="text-[13px] text-foreground-muted">{competitionHelper.competition}</Text>
           <Text className="text-2xl font-semibold tracking-tight text-foreground">Match setup</Text>
         </View>
 
@@ -33,24 +35,24 @@ export default function SetupOfficialsScreen() {
             <SectionCard title="Officials">
               <View className="gap-4">
                 <View className="flex-col gap-4 lg:flex-row">
-                  <Field className="flex-1" label="Referee 1" value="R. Patil" required />
-                  <Field className="flex-1" label="Referee 2" value="S. Naik" />
+                  <Field className="flex-1" label="Referee 1" value={competitionHelper.referee1} placeholder="Assign from match operations" required />
+                  <Field className="flex-1" label="Referee 2" value={competitionHelper.referee2} placeholder="Assign from match operations" />
                 </View>
                 <View className="flex-col gap-4 lg:flex-row">
-                  <Field className="flex-1" label="Timekeeper" value="A. Jadhav" required />
-                  <Field className="flex-1" label="Scorer" value="P. Kulkarni" required />
+                  <Field className="flex-1" label="Timekeeper" value={competitionHelper.timekeeper} placeholder="Assign from match operations" required />
+                  <Field className="flex-1" label="Scorer" value={competitionHelper.scorer} placeholder="Assign from match operations" required />
                 </View>
               </View>
             </SectionCard>
 
             <SectionCard title="Review" subtitle="Confirm before match">
               <View>
-                <ReviewRow label="Match" value={`${homeTeam.name} vs ${awayTeam.name}`} />
-                <ReviewRow label="Competition" value={matchMeta.competition} />
-                <ReviewRow label="Venue" value={`${matchMeta.venue}, Court 1`} />
-                <ReviewRow label="Schedule" value={`${matchMeta.date} · ${matchMeta.startTime} · Match #${matchMeta.matchNo}`} />
-                <ReviewRow label="Format" value="Senior · 25-10-25 · 2 time-outs/half" />
-                <ReviewRow label="Toss" value="Maharashtra won, chose ball possession" />
+                <ReviewRow label="Match" value={`${competitionHelper.homeTeam} vs ${competitionHelper.awayTeam}`} />
+                <ReviewRow label="Competition" value={competitionHelper.competition} />
+                <ReviewRow label="Venue" value={`${competitionHelper.venue}, ${competitionHelper.court}`} />
+                <ReviewRow label="Schedule" value={`${competitionHelper.date} · ${competitionHelper.startTime} · Match #${competitionHelper.matchNo}`} />
+                <ReviewRow label="Format" value={`${competitionHelper.ageGroup} · ${competitionHelper.timingLabel} · ${competitionHelper.timeoutsPerHalf} time-out(s)/half`} />
+                <ReviewRow label="Toss" value={`${competitionHelper.homeTeam} won, chose ball possession`} />
               </View>
             </SectionCard>
 

@@ -1,11 +1,14 @@
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 type ButtonProps = {
   label: string;
-  variant?: 'primary' | 'secondary' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   tone?: 'light' | 'dark';
   onPress?: () => void;
   className?: string;
+  disabled?: boolean;
+  loading?: boolean;
+  testID?: string;
 };
 
 export function Button({
@@ -14,6 +17,9 @@ export function Button({
   tone = 'light',
   onPress,
   className = '',
+  disabled,
+  loading,
+  testID,
 }: ButtonProps) {
   const isDark = tone === 'dark';
   const base = 'h-10 flex-row items-center justify-center rounded-lg px-4';
@@ -23,15 +29,26 @@ export function Button({
       ? 'bg-transparent border border-border-strong'
       : 'bg-surface border border-border-strong',
     ghost: 'bg-transparent border border-transparent',
+    danger: 'bg-danger border border-danger',
   } as const;
   const text = {
     primary: 'text-white',
     secondary: isDark ? 'text-foreground' : 'text-foreground',
     ghost: isDark ? 'text-foreground-secondary' : 'text-foreground-secondary',
+    danger: 'text-white',
   } as const;
+  const inactive = disabled || loading;
 
   return (
-    <Pressable onPress={onPress} className={`${base} ${styles[variant]} ${className}`}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      testID={testID}
+      disabled={inactive}
+      onPress={inactive ? undefined : onPress}
+      className={`${base} ${styles[variant]} ${inactive ? 'opacity-50' : ''} ${className}`}
+    >
+      {loading ? <ActivityIndicator size="small" color={variant === 'secondary' || variant === 'ghost' ? '#3b82f6' : '#ffffff'} /> : null}
       <Text className={`text-sm font-semibold ${text[variant]}`}>{label}</Text>
     </Pressable>
   );

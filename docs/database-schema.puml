@@ -84,15 +84,38 @@ package "Competition, Venue & Reference Data" {
     +name : varchar
     +short_code : varchar <<UNIQUE>>
     +color_hex : varchar
+    +city : varchar
+    +state : varchar
+    +home_venue : varchar
+    +category : MatchCategory
+    +age_group : AgeGroup
+    +contact_email : varchar
+    +contact_phone : varchar
+    +registered_on : date
+    +approval_status : TeamApprovalStatus
+    +committee_note : varchar
+    +created_at : timestamp
+    +updated_at : timestamp
   }
 
   class Player {
     +id : uuid <<PK>>
     +team_id : uuid <<FK>>
+    +user_id : uuid <<FK, nullable>>
     +jersey_no : varchar
     +full_name : varchar
     +display_name : varchar
+    +position : PlayerPosition
+    +date_of_birth : date
+    +phone : varchar
+    +email : varchar
+    +guardian_name : varchar
+    +guardian_phone : varchar
+    +status : PlayerStatus
+    +is_captain : boolean
     +is_active : boolean
+    +registered_on : date
+    +notes : varchar
   }
 
   class RulePreset {
@@ -107,12 +130,173 @@ package "Competition, Venue & Reference Data" {
   }
 }
 
+package "User Management & Access Control" {
+  class User {
+    +id : uuid <<PK>>
+    +email : varchar <<UNIQUE>>
+    +phone : varchar
+    +full_name : varchar
+    +password_hash : varchar
+    +status : UserStatus
+    +team_id : uuid <<FK, nullable>>
+    +last_login_at : timestamp
+    +created_at : timestamp
+    +updated_at : timestamp
+  }
+
+  class Role {
+    +id : uuid <<PK>>
+    +code : AccountRole <<UNIQUE>>
+    +name : varchar
+    +description : varchar
+  }
+
+  class Permission {
+    +id : uuid <<PK>>
+    +code : PermissionCode <<UNIQUE>>
+    +label : varchar
+  }
+
+  class UserRole {
+    +user_id : uuid <<PK, FK>>
+    +role_id : uuid <<PK, FK>>
+    +assigned_by : uuid <<FK, nullable>>
+    +assigned_at : timestamp
+  }
+
+  class RolePermission {
+    +role_id : uuid <<PK, FK>>
+    +permission_id : uuid <<PK, FK>>
+  }
+
+  class UserInvite {
+    +id : uuid <<PK>>
+    +email : varchar
+    +full_name : varchar
+    +phone : varchar
+    +role_id : uuid <<FK>>
+    +team_id : uuid <<FK, nullable>>
+    +invited_by : uuid <<FK>>
+    +token_hash : varchar <<UNIQUE>>
+    +status : InviteStatus
+    +expires_at : timestamp
+    +accepted_at : timestamp
+    +created_at : timestamp
+  }
+
+  class TeamReview {
+    +id : uuid <<PK>>
+    +team_id : uuid <<FK>>
+    +reviewer_id : uuid <<FK>>
+    +decision : TeamDecision
+    +note : varchar
+    +reviewed_at : timestamp
+  }
+}
+
+package "Sessions & Authentication" {
+  class UserSession {
+    +id : uuid <<PK>>
+    +user_id : uuid <<FK>>
+    +refresh_token_hash : varchar <<UNIQUE>>
+    +device_name : varchar
+    +platform : varchar
+    +ip_address : varchar
+    +user_agent : varchar
+    +status : SessionStatus
+    +created_at : timestamp
+    +last_used_at : timestamp
+    +expires_at : timestamp
+    +revoked_at : timestamp
+    +revoked_reason : varchar
+  }
+
+  class PasswordResetToken {
+    +id : uuid <<PK>>
+    +user_id : uuid <<FK>>
+    +token_hash : varchar <<UNIQUE>>
+    +expires_at : timestamp
+    +used_at : timestamp
+    +created_at : timestamp
+  }
+
+  class LoginAttempt {
+    +id : uuid <<PK>>
+    +email : varchar
+    +user_id : uuid <<FK, nullable>>
+    +success : boolean
+    +ip_address : varchar
+    +user_agent : varchar
+    +attempted_at : timestamp
+  }
+}
+
+package "Tournament Management" {
+  class Tournament {
+    +id : uuid <<PK>>
+    +competition_id : uuid <<FK, nullable>>
+    +name : varchar
+    +category : MatchCategory
+    +age_group : AgeGroup
+    +format : TournamentFormat
+    +organizer : varchar
+    +start_date : date
+    +end_date : date
+    +primary_venue_id : uuid <<FK, nullable>>
+    +primary_venue_city : varchar
+    +court_count : int
+    +rules_preset_id : uuid <<FK, nullable>>
+    +status : TournamentStatus
+    +generated_on : date
+    +created_by : uuid <<FK>>
+    +created_at : timestamp
+    +updated_at : timestamp
+  }
+
+  class TournamentTeam {
+    +tournament_id : uuid <<PK, FK>>
+    +team_id : uuid <<PK, FK>>
+    +seed_no : int <<nullable>>
+    +group_label : varchar <<nullable>>
+    +status : TournamentTeamStatus
+    +registered_at : timestamp
+  }
+
+  class TournamentStage {
+    +id : uuid <<PK>>
+    +tournament_id : uuid <<FK>>
+    +parent_stage_id : uuid <<FK, nullable>>
+    +name : varchar
+    +position : int
+  }
+
+  class TournamentGroup {
+    +id : uuid <<PK>>
+    +tournament_stage_id : uuid <<FK>>
+    +label : varchar
+  }
+
+  class TournamentVenue {
+    +tournament_id : uuid <<PK, FK>>
+    +venue_id : uuid <<PK, FK>>
+  }
+
+  class TournamentSlot {
+    +id : uuid <<PK>>
+    +tournament_id : uuid <<FK>>
+    +start_time : time
+  }
+}
+
 package "Match Setup & Roster" {
   class Match {
     +id : uuid <<PK>>
     +match_code : varchar <<UNIQUE>>
     +match_no : varchar
     +competition_id : uuid <<FK>>
+    +tournament_id : uuid <<FK, nullable>>
+    +tournament_stage_id : uuid <<FK, nullable>>
+    +tournament_group_id : uuid <<FK, nullable>>
     +court_id : uuid <<FK>>
     +category : MatchCategory
     +age_group : AgeGroup
@@ -189,6 +373,7 @@ package "Match Setup & Roster" {
   class TeamOfficial {
     +id : uuid <<PK>>
     +match_participant_id : uuid <<FK>>
+    +user_id : uuid <<FK, nullable>>
     +role : TeamOfficialRole
     +name : varchar
   }
@@ -196,6 +381,7 @@ package "Match Setup & Roster" {
   class MatchOfficial {
     +id : uuid <<PK>>
     +match_id : uuid <<FK>>
+    +user_id : uuid <<FK, nullable>>
     +role : MatchOfficialRole
     +name : varchar
   }
@@ -330,6 +516,13 @@ package "Enumerations" {
     Final
   }
 
+  enum PlayerPosition <<enumeration>> {
+    Goalkeeper
+    Defender
+    AllRounder
+    Attacker
+  }
+
   enum MatchStatus <<enumeration>> {
     Scheduled
     Setup
@@ -370,8 +563,80 @@ package "Enumerations" {
 
   enum PlayerStatus <<enumeration>> {
     Active
+    Pending
     Suspended
     Injured
+  }
+
+  enum TeamApprovalStatus <<enumeration>> {
+    Pending
+    Approved
+    ChangesRequested
+  }
+
+  enum TeamDecision <<enumeration>> {
+    Approved
+    ChangesRequested
+  }
+
+  enum UserStatus <<enumeration>> {
+    Active
+    Invited
+    Suspended
+  }
+
+  enum AccountRole <<enumeration>> {
+    TeamAdmin
+    Coach
+    Player
+    MatchAdmin
+    Committee
+  }
+
+  enum PermissionCode <<enumeration>> {
+    TeamView
+    TeamManage
+    RosterView
+    PlayerRegister
+    MatchView
+    TournamentManage
+    MatchSchedule
+    OfficialAssign
+    ResultVerify
+    TeamApprove
+    RolesManage
+    CommitteeDesk
+  }
+
+  enum InviteStatus <<enumeration>> {
+    Pending
+    Accepted
+    Expired
+    Revoked
+  }
+
+  enum SessionStatus <<enumeration>> {
+    Active
+    Revoked
+    Expired
+  }
+
+  enum TournamentFormat <<enumeration>> {
+    RoundRobin
+    Knockout
+    GroupKnockout
+  }
+
+  enum TournamentStatus <<enumeration>> {
+    Draft
+    Active
+    Completed
+    Archived
+  }
+
+  enum TournamentTeamStatus <<enumeration>> {
+    Registered
+    Withdrawn
   }
 
   enum TeamOfficialRole <<enumeration>> {
@@ -475,6 +740,40 @@ Competition "1" -- "*" Match : organizes
 Venue "1" -- "*" Court : contains
 Court "1" -- "*" Match : hosts
 Team "1" -- "*" Player : registers
+
+Team "0..1" -- "*" User : has accounts
+User "1" -- "*" UserRole : holds
+Role "1" -- "*" UserRole : assigned as
+Role "1" -- "*" RolePermission : grants
+Permission "1" -- "*" RolePermission : included in
+User "0..1" -- "*" UserInvite : invites
+Role "1" -- "*" UserInvite : grants
+Team "0..1" -- "*" UserInvite : targets
+Team "1" -- "*" TeamReview : reviewed in
+User "1" -- "*" TeamReview : reviews
+User "0..1" -- "0..1" Player : owns profile
+User "0..1" -- "0..*" TeamOfficial : appointed as
+User "0..1" -- "0..*" MatchOfficial : officiates as
+
+User "1" *-- "*" UserSession : opens
+User "1" *-- "*" PasswordResetToken : requests
+User "0..1" -- "*" LoginAttempt : signs in
+
+Competition "0..1" -- "*" Tournament : groups
+RulePreset "0..1" -- "*" Tournament : defaults
+Venue "0..1" -- "*" Tournament : primary venue
+User "0..1" -- "*" Tournament : creates
+Tournament "1" *-- "*" TournamentStage : divided into
+TournamentStage "0..1" -- "*" TournamentStage : feeds
+TournamentStage "1" *-- "*" TournamentGroup : splits into
+Tournament "1" *-- "*" TournamentTeam : includes
+Team "1" -- "*" TournamentTeam : enters
+Tournament "1" *-- "*" TournamentVenue : played at
+Venue "1" -- "*" TournamentVenue : hosts
+Tournament "1" *-- "*" TournamentSlot : schedules
+Tournament "1" -- "*" Match : contains
+TournamentStage "0..1" -- "*" Match : classifies
+TournamentGroup "0..1" -- "*" Match : groups
 Team "0..1" -- "0..*" Match : wins toss
 Team "0..1" -- "0..*" Match : wins match
 Player "0..1" -- "0..*" Match : scores grand goal
@@ -524,6 +823,24 @@ end note
 note bottom of MatchLiveState
   clock_remaining_secs and clock_elapsed_secs store the match clock;
   the UI formats them as mm:ss. last_event_id backs the "Undo" action.
+end note
+
+note bottom of User
+  Signup creates a User with the team_admin role and a Team in Pending state.
+  Invited accounts stay inactive (status Invited) until the invite is accepted.
+  Suspending an account revokes all of its active UserSession rows.
+  team_id is set for team_admin, coach and player; null for match_admin and committee.
+end note
+
+note bottom of UserSession
+  One row per signed-in device. The raw refresh token is never stored, only its hash.
+  Refresh rotation sets revoked_at on the old row and inserts a new row.
+end note
+
+note bottom of Tournament
+  Tournament format is round_robin, knockout or group_knockout.
+  Generated fixtures are Match rows linked by tournament_id and tournament_stage_id.
+  TournamentSlot holds the allowed start times; TournamentVenue holds the playing venues.
 end note
 
 @enduml
