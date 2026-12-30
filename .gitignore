@@ -44,3 +44,8 @@ example
 
 
 .agents/
+
+# backend
+.venv
+__pycache__/
+.env

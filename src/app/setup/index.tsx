@@ -6,6 +6,7 @@ import { SectionCard } from '@/components/ui/section-card';
 import { Field } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
+import { PageHeading } from '@/components/ui/page-heading';
 import { SetupStepper } from '@/components/match/setup-stepper';
 import { useTournament } from '@/context/tournament-context';
 
@@ -27,19 +28,21 @@ export default function SetupMatchDetailsScreen() {
   const { competitionHelper } = useTournament();
 
   return (
-    <ScreenShell tone="light">
+    <ScreenShell tone="light" contentClassName="pb-16">
       <View className="gap-5">
-        <View className="flex-row flex-wrap items-end justify-between gap-4">
-          <View className="gap-1">
-            <Text className="text-[13px] text-foreground-muted">{competitionHelper.competition}</Text>
-            <Text className="text-2xl font-semibold tracking-tight text-foreground">Match setup</Text>
-          </View>
-          <Button
-            label="Tournament setup"
-            variant="secondary"
-            onPress={() => router.push('/tournament/setup' as never)}
-          />
-        </View>
+        <PageHeading
+          backHref="/dashboard"
+          backLabel="Workspace"
+          eyebrow={competitionHelper.competition}
+          title="Match setup"
+          actions={
+            <Button
+              label="Tournament setup"
+              variant="secondary"
+              onPress={() => router.push('/tournament/setup' as never)}
+            />
+          }
+        />
 
         <Notice
           tone="info"

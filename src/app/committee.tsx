@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Modal, ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { AuthRequired } from '@/components/auth/auth-required';
 import { InitialsAvatar, RoleBadge, StatusPill } from '@/components/auth/role-badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
+import { ModalSheet } from '@/components/ui/modal-sheet';
 import { Notice } from '@/components/ui/notice';
 import { PageHeading, SectionTitle, StatTile } from '@/components/ui/page-heading';
 import { ScreenShell } from '@/components/ui/screen-shell';
@@ -331,57 +332,43 @@ export default function CommitteeScreen() {
         </Card>
       </View>
 
-      <Modal
+      <ModalSheet
         visible={Boolean(reviewTeam)}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setReviewTeam(null)}
+        onClose={() => setReviewTeam(null)}
+        title={
+          reviewAction === 'approve'
+            ? 'Approve team registration'
+            : reviewAction === 'changes'
+              ? 'Request team changes'
+              : 'Reopen team review'
+        }
+        subtitle={`${reviewTeam?.name} · ${reviewTeam?.shortCode}`}
+        actions={
+          <>
+            <Button label="Cancel" onPress={() => setReviewTeam(null)} />
+            <Button
+              label={
+                reviewAction === 'approve'
+                  ? 'Approve'
+                  : reviewAction === 'changes'
+                    ? 'Send request'
+                    : 'Reopen'
+              }
+              variant="primary"
+              onPress={submitReview}
+            />
+          </>
+        }
       >
-        <View className="flex-1 items-center justify-center bg-black/50 p-4">
-          <ScrollView
-            className="w-full max-w-[480px]"
-            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View className="gap-4 rounded-2xl border border-border bg-surface p-5">
-              <View className="gap-1">
-                <Text className="text-lg font-semibold text-foreground">
-                  {reviewAction === 'approve'
-                    ? 'Approve team registration'
-                    : reviewAction === 'changes'
-                      ? 'Request team changes'
-                      : 'Reopen team review'}
-                </Text>
-                <Text className="text-[13px] text-foreground-secondary">
-                  {reviewTeam?.name} · {reviewTeam?.shortCode}
-                </Text>
-              </View>
-              <Field
-                label="Committee note"
-                value={reviewNote}
-                onChangeText={setReviewNote}
-                placeholder="Add a note for the team admin..."
-                multiline
-                hint="This note is shown on the team information screen."
-              />
-              <View className="flex-row justify-end gap-2 border-t border-border pt-3">
-                <Button label="Cancel" onPress={() => setReviewTeam(null)} />
-                <Button
-                  label={
-                    reviewAction === 'approve'
-                      ? 'Approve'
-                      : reviewAction === 'changes'
-                        ? 'Send request'
-                        : 'Reopen'
-                  }
-                  variant="primary"
-                  onPress={submitReview}
-                />
-              </View>
-            </View>
-          </ScrollView>
-        </View>
-      </Modal>
+        <Field
+          label="Committee note"
+          value={reviewNote}
+          onChangeText={setReviewNote}
+          placeholder="Add a note for the team admin..."
+          multiline
+          hint="This note is shown on the team information screen."
+        />
+      </ModalSheet>
     </ScreenShell>
   );
 }

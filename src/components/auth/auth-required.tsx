@@ -15,7 +15,7 @@ export function AuthRequired({
   message = 'This workspace is role-based. Sign in with a team admin, coach, player, match admin or committee account to view these screens.',
 }: AuthRequiredProps) {
   return (
-    <ScreenShell tone="light">
+    <ScreenShell tone="light" contentClassName="pb-16">
       <View className="mx-auto w-full max-w-[560px] py-10">
         <Card className="items-center gap-4 p-8">
           <View className="h-12 w-12 items-center justify-center rounded-full bg-accent-soft">

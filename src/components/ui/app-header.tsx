@@ -1,5 +1,6 @@
 import { Link, usePathname } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { RoleBadge } from '@/components/auth/role-badge';
 import { useAuth } from '@/context/auth-context';
@@ -25,15 +26,22 @@ const navItems: NavItem[] = [
   { label: 'Display', href: '/display', match: '/display', icon: 'display' },
 ];
 
+const PRIMARY_NAV_COUNT = 4;
+const primaryNavItems = navItems.slice(0, PRIMARY_NAV_COUNT);
+const overflowNavItems = navItems.slice(PRIMARY_NAV_COUNT);
+
 type AppHeaderProps = {
   tone?: 'light' | 'dark';
   showSync?: boolean;
   showMatchPill?: boolean;
 };
 
+type MenuMode = 'more' | 'menu' | null;
+
 export function AppHeader({ tone = 'light', showSync = true, showMatchPill }: AppHeaderProps) {
   const pathname = usePathname();
   const { user } = useAuth();
+  const [menuMode, setMenuMode] = useState<MenuMode>(null);
   const isDark = tone === 'dark';
   const scorePill = showMatchPill ?? isDark;
 
@@ -41,6 +49,8 @@ export function AppHeader({ tone = 'light', showSync = true, showMatchPill }: Ap
     item.href === '/'
       ? pathname === '/'
       : pathname === item.match || pathname.startsWith(`${item.match}/`);
+
+  const overflowActive = overflowNavItems.some(isActive);
 
   return (
     <View className={`border-b border-border ${isDark ? 'bg-[#101319]' : 'bg-surface'}`}>
@@ -58,7 +68,7 @@ export function AppHeader({ tone = 'light', showSync = true, showMatchPill }: Ap
           </Link>
 
           <View className="hidden flex-1 flex-row items-center gap-0.5 lg:flex">
-            {navItems.map((item) => {
+            {primaryNavItems.map((item) => {
               const active = isActive(item);
               return (
                 <Link key={item.href} href={item.href as never} asChild>
@@ -78,6 +88,27 @@ export function AppHeader({ tone = 'light', showSync = true, showMatchPill }: Ap
                 </Link>
               );
             })}
+
+            {overflowNavItems.length ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="More navigation options"
+                onPress={() => setMenuMode('more')}
+                className="relative flex-row items-center gap-1.5 px-2 py-2.5"
+              >
+                <Text
+                  className={`text-[13px] font-medium ${
+                    overflowActive ? 'text-foreground' : 'text-foreground-secondary'
+                  }`}
+                >
+                  More
+                </Text>
+                <View className="mt-[-2px] h-2 w-2 rotate-45 border-b border-r border-foreground-muted" />
+                {overflowActive ? (
+                  <View className="absolute right-0 top-1 h-1.5 w-1.5 rounded-full bg-accent" />
+                ) : null}
+              </Pressable>
+            ) : null}
           </View>
 
           <View className="ml-auto flex-row items-center gap-1.5 md:gap-2.5">
@@ -110,7 +141,7 @@ export function AppHeader({ tone = 'light', showSync = true, showMatchPill }: Ap
 
             {user ? (
               <Link href="/dashboard" asChild>
-                <Pressable className="flex-row items-center gap-2.5 rounded-lg border border-border-strong bg-surface px-2.5 py-1.5">
+                <Pressable className="flex-row items-center gap-2.5 rounded-lg border border-border-strong bg-surface px-2 py-1.5 sm:px-2.5">
                   <View className="h-7 w-7 items-center justify-center rounded-full bg-accent">
                     <Text className="text-[11px] font-bold text-white">
                       {user.name
@@ -126,29 +157,224 @@ export function AppHeader({ tone = 'light', showSync = true, showMatchPill }: Ap
                     </Text>
                     <RoleBadge role={user.role} small />
                   </View>
-                  <Text className="text-xs font-medium text-foreground-secondary">Workspace →</Text>
                 </Pressable>
               </Link>
             ) : (
               <>
                 <Link href="/auth/login" asChild>
-                  <Pressable className="rounded-lg border border-border-strong bg-surface px-3 py-2">
+                  <Pressable className="hidden rounded-lg border border-border-strong bg-surface px-3 py-2 sm:flex">
                     <Text className="text-[13px] font-semibold text-foreground">Sign in</Text>
                   </Pressable>
                 </Link>
                 <Link href="/auth/signup" asChild>
-                  <Pressable className="hidden rounded-lg border border-accent bg-accent px-3 py-2 sm:flex">
+                  <Pressable className="hidden rounded-lg border border-accent bg-accent px-3 py-2 md:flex">
                     <Text className="text-[13px] font-semibold text-white">Team admin sign up</Text>
                   </Pressable>
                 </Link>
               </>
             )}
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open navigation menu"
+              onPress={() => setMenuMode('menu')}
+              className={`flex-row items-center gap-2 rounded-lg border px-2.5 py-2 lg:hidden ${
+                menuMode === 'menu'
+                  ? 'border-accent bg-accent-soft'
+                  : 'border-border-strong bg-surface'
+              }`}
+            >
+              <View className="gap-1">
+                <View
+                  className={`h-[1.5px] w-4 rounded-full ${
+                    menuMode === 'menu' ? 'bg-accent' : 'bg-foreground'
+                  }`}
+                />
+                <View
+                  className={`h-[1.5px] w-4 rounded-full ${
+                    menuMode === 'menu' ? 'bg-accent' : 'bg-foreground'
+                  }`}
+                />
+                <View
+                  className={`h-[1.5px] w-4 rounded-full ${
+                    menuMode === 'menu' ? 'bg-accent' : 'bg-foreground'
+                  }`}
+                />
+              </View>
+              <Text
+                className={`text-[13px] font-semibold ${
+                  menuMode === 'menu' ? 'text-accent-text' : 'text-foreground'
+                }`}
+              >
+                Menu
+              </Text>
+            </Pressable>
           </View>
         </View>
-
-        <ScrollNav isActive={isActive} />
       </View>
+
+      <HeaderMenu
+        mode={menuMode}
+        onClose={() => setMenuMode(null)}
+        isDark={isDark}
+        isActive={isActive}
+      />
     </View>
+  );
+}
+
+function HeaderMenu({
+  mode,
+  onClose,
+  isDark,
+  isActive,
+}: {
+  mode: MenuMode;
+  onClose: () => void;
+  isDark: boolean;
+  isActive: (item: NavItem) => boolean;
+}) {
+  const pathname = usePathname();
+  const { user } = useAuth();
+  const { height } = useWindowDimensions();
+  const items = mode === 'more' ? overflowNavItems : navItems;
+  const isLinkActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <Modal visible={Boolean(mode)} transparent animationType="fade" onRequestClose={onClose}>
+      <View className={`w-full flex-1 items-center bg-black/30 px-4 pt-16 ${isDark ? 'dark' : ''}`}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close navigation menu"
+          onPress={onClose}
+          className="absolute inset-0"
+        />
+        <View className="w-full max-w-lg overflow-hidden rounded-card border border-border bg-surface">
+          <View className="flex-row items-center justify-between gap-3 border-b border-border px-4 py-3">
+            <Text className="text-sm font-semibold text-foreground">
+              {mode === 'more' ? 'More options' : 'Menu'}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close navigation menu"
+              onPress={onClose}
+              className="h-7 w-7 items-center justify-center rounded-md"
+            >
+              <Text className="text-base font-semibold text-foreground-muted">×</Text>
+            </Pressable>
+          </View>
+
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ padding: 8, gap: 2 }}
+            style={{ maxHeight: Math.max(220, height - 180) }}
+          >
+            {mode === 'menu' ? (
+              <Text className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[1px] text-foreground-muted">
+                Match centre
+              </Text>
+            ) : null}
+
+            {items.map((item) => {
+              const active = isActive(item);
+              return (
+                <Link key={item.href} href={item.href as never} asChild>
+                  <Pressable
+                    onPress={onClose}
+                    className={`flex-row items-center gap-3 rounded-lg px-3 py-2.5 ${
+                      active ? 'bg-accent-soft' : ''
+                    }`}
+                  >
+                    <NavIcon type={item.icon} active={active} />
+                    <Text
+                      className={`text-[13px] font-medium ${
+                        active ? 'text-accent-text' : 'text-foreground'
+                      }`}
+                    >
+                      {item.label}
+                    </Text>
+                  </Pressable>
+                </Link>
+              );
+            })}
+
+            {mode === 'menu' ? (
+              <View className="mt-2 gap-1 border-t border-border px-1 pt-3">
+                <Text className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[1px] text-foreground-muted">
+                  Account
+                </Text>
+                {user ? (
+                  <>
+                    <MenuLink
+                      label="Workspace dashboard"
+                      href="/dashboard"
+                      active={isLinkActive('/dashboard')}
+                      onPress={onClose}
+                    />
+                    <MenuLink
+                      label="Profile & permissions"
+                      href="/profile"
+                      active={isLinkActive('/profile')}
+                      onPress={onClose}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <MenuLink
+                      label="Sign in"
+                      href="/auth/login"
+                      active={isLinkActive('/auth/login')}
+                      onPress={onClose}
+                    />
+                    <MenuLink
+                      label="Team admin sign up"
+                      href="/auth/signup"
+                      active={isLinkActive('/auth/signup')}
+                      onPress={onClose}
+                    />
+                  </>
+                )}
+              </View>
+            ) : null}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+function MenuLink({
+  label,
+  href,
+  active,
+  onPress,
+}: {
+  label: string;
+  href: string;
+  active: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Link href={href as never} asChild>
+      <Pressable
+        onPress={onPress}
+        className={`flex-row items-center justify-between gap-3 rounded-lg px-3 py-2.5 ${
+          active ? 'bg-accent-soft' : ''
+        }`}
+      >
+        <Text
+          className={`text-[13px] font-medium ${
+            active ? 'text-accent-text' : 'text-foreground'
+          }`}
+        >
+          {label}
+        </Text>
+        <Text className={`text-xs ${active ? 'text-accent-text' : 'text-foreground-muted'}`}>
+          →
+        </Text>
+      </Pressable>
+    </Link>
   );
 }
 
@@ -218,42 +444,6 @@ function NavIcon({ type, active }: { type: NavIconType; active?: boolean }) {
     <View className="h-4 w-4 items-center justify-center">
       <View className={`h-[10px] w-[14px] rounded-[2px] border-[1.5px] ${ring}`} />
       <View className={`mt-[2px] h-[1.5px] w-2 rounded-full ${bar}`} />
-    </View>
-  );
-}
-
-function ScrollNav({ isActive }: { isActive: (item: NavItem) => boolean }) {
-  const { user } = useAuth();
-  return (
-    <View className="mt-2 flex-row flex-wrap gap-1 lg:hidden">
-      {navItems.map((item) => {
-        const active = isActive(item);
-        return (
-          <Link key={item.href} href={item.href as never} asChild>
-            <Pressable
-              className={`flex-row items-center gap-1.5 rounded-md px-3 py-2 ${
-                active ? 'bg-accent-soft' : 'bg-transparent'
-              }`}
-            >
-              <NavIcon type={item.icon} active={active} />
-              <Text
-                className={`text-xs font-medium ${
-                  active ? 'text-accent-text' : 'text-foreground-secondary'
-                }`}
-              >
-                {item.label}
-              </Text>
-            </Pressable>
-          </Link>
-        );
-      })}
-      <Link href={user ? '/dashboard' : '/auth/login'} asChild>
-        <Pressable className="rounded-md px-3 py-2">
-          <Text className="text-xs font-medium text-foreground-secondary">
-            {user ? 'Workspace' : 'Sign in'}
-          </Text>
-        </Pressable>
-      </Link>
     </View>
   );
 }

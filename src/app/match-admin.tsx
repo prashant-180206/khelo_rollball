@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
-import { Modal, ScrollView, Text, View } from 'react-native';
 import { useState } from 'react';
+import { Text, View } from 'react-native';
 
 import { AuthRequired } from '@/components/auth/auth-required';
 import { StatusPill } from '@/components/auth/role-badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
+import { ModalSheet } from '@/components/ui/modal-sheet';
 import { Notice } from '@/components/ui/notice';
 import { PageHeading, SectionTitle, StatTile } from '@/components/ui/page-heading';
 import { ScreenShell } from '@/components/ui/screen-shell';
@@ -290,124 +291,96 @@ export default function MatchAdminScreen() {
         </View>
       </View>
 
-      <Modal
+      <ModalSheet
         visible={Boolean(assigning)}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setAssigning(null)}
+        onClose={() => setAssigning(null)}
+        title="Assign match officials"
+        subtitle={`Match #${assigning?.matchNo} · ${assigning?.teamA} vs ${assigning?.teamB}`}
+        actions={
+          <>
+            <Button label="Cancel" onPress={() => setAssigning(null)} />
+            <Button label="Save officials" variant="primary" onPress={saveOfficials} />
+          </>
+        }
       >
-        <View className="flex-1 items-center justify-center bg-black/50 p-4">
-          <ScrollView
-            className="w-full max-w-[520px]"
-            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View className="gap-4 rounded-2xl border border-border bg-surface p-5">
-              <View className="gap-1">
-                <Text className="text-lg font-semibold text-foreground">Assign match officials</Text>
-                <Text className="text-[13px] text-foreground-secondary">
-                  Match #{assigning?.matchNo} · {assigning?.teamA} vs {assigning?.teamB}
-                </Text>
-              </View>
-              <Field label="Referee 1" value={referee1} onChangeText={setReferee1} placeholder="Referee name" />
-              <Field label="Referee 2" value={referee2} onChangeText={setReferee2} placeholder="Referee name" />
-              <View className="flex-col gap-4 md:flex-row">
-                <Field
-                  className="flex-1"
-                  label="Timekeeper"
-                  value={timekeeper}
-                  onChangeText={setTimekeeper}
-                  placeholder="Timekeeper name"
-                />
-                <Field
-                  className="flex-1"
-                  label="Scorer"
-                  value={scorer}
-                  onChangeText={setScorer}
-                  placeholder="Scorer name"
-                />
-              </View>
-              <View className="flex-row justify-end gap-2 border-t border-border pt-3">
-                <Button label="Cancel" onPress={() => setAssigning(null)} />
-                <Button label="Save officials" variant="primary" onPress={saveOfficials} />
-              </View>
-            </View>
-          </ScrollView>
+        <Field label="Referee 1" value={referee1} onChangeText={setReferee1} placeholder="Referee name" />
+        <Field label="Referee 2" value={referee2} onChangeText={setReferee2} placeholder="Referee name" />
+        <View className="flex-col gap-4 md:flex-row">
+          <Field
+            className="flex-1"
+            label="Timekeeper"
+            value={timekeeper}
+            onChangeText={setTimekeeper}
+            placeholder="Timekeeper name"
+          />
+          <Field
+            className="flex-1"
+            label="Scorer"
+            value={scorer}
+            onChangeText={setScorer}
+            placeholder="Scorer name"
+          />
         </View>
-      </Modal>
+      </ModalSheet>
 
-      <Modal
+      <ModalSheet
         visible={newOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setNewOpen(false)}
+        onClose={() => setNewOpen(false)}
+        title="Schedule a fixture"
+        subtitle="Add a match to the competition schedule. Officials can be assigned afterwards."
+        actions={
+          <>
+            <Button label="Cancel" onPress={() => setNewOpen(false)} />
+            <Button label="Schedule fixture" variant="primary" onPress={createFixture} />
+          </>
+        }
       >
-        <View className="flex-1 items-center justify-center bg-black/50 p-4">
-          <ScrollView
-            className="w-full max-w-[560px]"
-            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View className="gap-4 rounded-2xl border border-border bg-surface p-5">
-              <View className="gap-1">
-                <Text className="text-lg font-semibold text-foreground">Schedule a fixture</Text>
-                <Text className="text-[13px] text-foreground-secondary">
-                  Add a match to the competition schedule. Officials can be assigned afterwards.
-                </Text>
-              </View>
-              {newError ? <Notice tone="danger" message={newError} /> : null}
-              <View className="flex-col gap-4 md:flex-row">
-                <Field
-                  className="w-full md:w-[120px]"
-                  label="Match no."
-                  value={newMatchNo}
-                  onChangeText={setNewMatchNo}
-                  required
-                />
-                <Field
-                  className="flex-1"
-                  label="Stage"
-                  value={newStage}
-                  onChangeText={setNewStage}
-                  placeholder="Group, Quarter-final, Semi-final, Final"
-                  required
-                />
-              </View>
-              <Field label="Team A" value={newTeamA} onChangeText={setNewTeamA} required />
-              <Field label="Team B" value={newTeamB} onChangeText={setNewTeamB} required />
-              <View className="flex-col gap-4 md:flex-row">
-                <Field
-                  className="flex-1"
-                  label="Date"
-                  value={newDate}
-                  onChangeText={setNewDate}
-                  placeholder="YYYY-MM-DD"
-                  required
-                />
-                <Field
-                  className="flex-1"
-                  label="Start time"
-                  value={newTime}
-                  onChangeText={setNewTime}
-                  placeholder="16:00"
-                  required
-                />
-                <Field
-                  className="w-full md:w-[120px]"
-                  label="Court"
-                  value={newCourt}
-                  onChangeText={setNewCourt}
-                />
-              </View>
-              <Field label="Venue" value={newVenue} onChangeText={setNewVenue} required />
-              <View className="flex-row justify-end gap-2 border-t border-border pt-3">
-                <Button label="Cancel" onPress={() => setNewOpen(false)} />
-                <Button label="Schedule fixture" variant="primary" onPress={createFixture} />
-              </View>
-            </View>
-          </ScrollView>
+        {newError ? <Notice tone="danger" message={newError} /> : null}
+        <View className="flex-col gap-4 md:flex-row">
+          <Field
+            className="w-full md:w-[120px]"
+            label="Match no."
+            value={newMatchNo}
+            onChangeText={setNewMatchNo}
+            required
+          />
+          <Field
+            className="flex-1"
+            label="Stage"
+            value={newStage}
+            onChangeText={setNewStage}
+            placeholder="Group, Quarter-final, Semi-final, Final"
+            required
+          />
         </View>
-      </Modal>
+        <Field label="Team A" value={newTeamA} onChangeText={setNewTeamA} required />
+        <Field label="Team B" value={newTeamB} onChangeText={setNewTeamB} required />
+        <View className="flex-col gap-4 md:flex-row">
+          <Field
+            className="flex-1"
+            label="Date"
+            value={newDate}
+            onChangeText={setNewDate}
+            placeholder="YYYY-MM-DD"
+            required
+          />
+          <Field
+            className="flex-1"
+            label="Start time"
+            value={newTime}
+            onChangeText={setNewTime}
+            placeholder="16:00"
+            required
+          />
+          <Field
+            className="w-full md:w-[120px]"
+            label="Court"
+            value={newCourt}
+            onChangeText={setNewCourt}
+          />
+        </View>
+        <Field label="Venue" value={newVenue} onChangeText={setNewVenue} required />
+      </ModalSheet>
     </ScreenShell>
   );
 }

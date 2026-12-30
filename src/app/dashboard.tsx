@@ -162,7 +162,7 @@ export default function DashboardScreen() {
 
         <View className="flex-col gap-4 lg:flex-row">
           {isTeamRole && currentTeam ? (
-            <Card className="flex-1 gap-3">
+            <Card className="flex-1 gap-3 p-5">
               <SectionTitle
                 title="Team snapshot"
                 subtitle={currentTeam.name}
@@ -198,7 +198,7 @@ export default function DashboardScreen() {
               </View>
             </Card>
           ) : (
-            <Card className="flex-1 gap-3">
+            <Card className="flex-1 gap-3 p-5">
               <SectionTitle
                 title="Competition overview"
                 subtitle="Teams awaiting registration review"
@@ -226,7 +226,7 @@ export default function DashboardScreen() {
             </Card>
           )}
 
-          <Card className="flex-1 gap-3">
+          <Card className="flex-1 gap-3 p-5">
             <SectionTitle title="Your permissions" subtitle={meta.label} />
             <View className="gap-2">
               {meta.permissions.map((permission) => (
@@ -247,7 +247,7 @@ export default function DashboardScreen() {
           </Card>
         </View>
 
-        <Card className="gap-3">
+        <Card className="gap-3 p-5">
           <SectionTitle title="Match console" subtitle="Open the shared match-day screens" />
           <View className="flex-row flex-wrap gap-2">
             {[

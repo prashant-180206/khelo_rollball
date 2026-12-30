@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, usePathname } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { ScreenShell } from '@/components/ui/screen-shell';
@@ -12,8 +12,9 @@ type AuthLayoutProps = {
 };
 
 export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps) {
+  const pathname = usePathname();
   return (
-    <ScreenShell tone="light" showHeader={false}>
+    <ScreenShell tone="light" showHeader={false} contentClassName="pb-16">
       <View className="gap-6">
         <View className="flex-row flex-wrap items-center justify-between gap-3">
           <Link href="/" asChild>
@@ -41,11 +42,13 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
                 </Text>
               </Pressable>
             </Link>
-            <Link href="/auth/login" asChild>
-              <Pressable className="rounded-lg border border-border-strong bg-surface px-3 py-2">
-                <Text className="text-[13px] font-semibold text-foreground">Sign in</Text>
-              </Pressable>
-            </Link>
+            {pathname !== '/auth/login' ? (
+              <Link href="/auth/login" asChild>
+                <Pressable className="rounded-lg border border-border-strong bg-surface px-3 py-2">
+                  <Text className="text-[13px] font-semibold text-foreground">Sign in</Text>
+                </Pressable>
+              </Link>
+            ) : null}
           </View>
         </View>
 

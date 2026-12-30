@@ -13,11 +13,13 @@ dependencies = [
     "fastapi>=0.115",
     "pydantic>=2.10",
     "pymysql>=1.1",
+    "psycopg[binary]>=3.2",
     "python-dotenv>=1.0",
     "python-jose[cryptography]>=3.4",
     "sqlalchemy>=2.0",
     "uvicorn[standard]>=0.34",
+    "psycopg2>=2.9.13",
 ]
 
 [project.scripts]
-backend = "backend:main"
+khelo-rollball-api = "app.main:run"

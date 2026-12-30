@@ -1,11 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { AuthRequired } from '@/components/auth/auth-required';
+import { StatusPill } from '@/components/auth/role-badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
+import { ModalSheet } from '@/components/ui/modal-sheet';
 import { Notice } from '@/components/ui/notice';
 import { PageHeading, SectionTitle, StatTile } from '@/components/ui/page-heading';
 import { ScreenShell } from '@/components/ui/screen-shell';
@@ -317,21 +319,14 @@ export default function TournamentVenuesScreen() {
                           {fixture.teamA} vs {fixture.teamB}
                         </Text>
                       </View>
-                      <View
-                        className={`rounded-full border px-2.5 py-1 ${
+                      <StatusPill
+                        label={needsDate || needsVenue ? 'Needs scheduling' : 'Scheduled'}
+                        className={
                           needsDate || needsVenue
-                            ? 'border-amber-200 bg-amber-50'
-                            : 'border-emerald-200 bg-emerald-50'
-                        }`}
-                      >
-                        <Text
-                          className={`text-[10px] font-semibold ${
-                            needsDate || needsVenue ? 'text-amber-800' : 'text-emerald-700'
-                          }`}
-                        >
-                          {needsDate || needsVenue ? 'Needs scheduling' : 'Scheduled'}
-                        </Text>
-                      </View>
+                            ? 'border-amber-200 bg-amber-50 text-amber-800'
+                            : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        }
+                      />
                     </View>
                     <View className="rounded-lg border border-border bg-surface-alt/50 p-3">
                       <Text className="text-xs text-foreground-secondary">
@@ -376,105 +371,86 @@ export default function TournamentVenuesScreen() {
         </View>
       </View>
 
-      <Modal
+      <ModalSheet
         visible={Boolean(editingFixture)}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setEditingId(null)}
+        onClose={() => setEditingId(null)}
+        title="Set fixture date & venue"
+        subtitle={`Match #${editingFixture?.matchNo} · ${editingFixture?.teamA} vs ${editingFixture?.teamB}`}
+        actions={
+          <>
+            <Button label="Cancel" onPress={() => setEditingId(null)} />
+            <Button label="Save schedule" variant="primary" onPress={saveSchedule} />
+          </>
+        }
       >
-        <View className="flex-1 items-center justify-center bg-black/50 p-4">
-          <ScrollView
-            className="w-full max-w-[540px]"
-            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View className="gap-4 rounded-2xl border border-border bg-surface p-5">
-              <View className="gap-1">
-                <Text className="text-lg font-semibold text-foreground">
-                  Set fixture date & venue
-                </Text>
-                <Text className="text-[13px] text-foreground-secondary">
-                  Match #{editingFixture?.matchNo} · {editingFixture?.teamA} vs{' '}
-                  {editingFixture?.teamB}
-                </Text>
-              </View>
+        {scheduleError ? <Notice tone="danger" message={scheduleError} /> : null}
 
-              {scheduleError ? <Notice tone="danger" message={scheduleError} /> : null}
-
-              <View className="flex-col gap-4 md:flex-row">
-                <Field
-                  className="flex-1"
-                  label="Date"
-                  value={scheduleDate}
-                  onChangeText={setScheduleDate}
-                  placeholder="YYYY-MM-DD"
-                  required
-                />
-                <Field
-                  className="flex-1"
-                  label="Start time"
-                  value={scheduleTime}
-                  onChangeText={setScheduleTime}
-                  placeholder="16:00"
-                  required
-                />
-              </View>
-
-              <Field
-                label="Venue"
-                value={scheduleVenue}
-                onChangeText={setScheduleVenue}
-                placeholder="Venue name"
-                required
-              />
-
-              {venues.length ? (
-                <View className="gap-2">
-                  <Text className="text-[13px] font-medium text-foreground">Saved venues</Text>
-                  <View className="flex-row flex-wrap gap-2">
-                    {venues.map((venue) => (
-                      <Pressable
-                        key={venue.id}
-                        onPress={() => {
-                          setScheduleVenue(venue.name);
-                          if (venue.courts[0]) setScheduleCourt(venue.courts[0]);
-                        }}
-                        className={`rounded-lg border px-3 py-2 ${
-                          scheduleVenue === venue.name
-                            ? 'border-accent bg-accent-soft'
-                            : 'border-border bg-surface'
-                        }`}
-                      >
-                        <Text
-                          className={`text-[12px] font-medium ${
-                            scheduleVenue === venue.name
-                              ? 'text-accent-text'
-                              : 'text-foreground-secondary'
-                          }`}
-                        >
-                          {venue.name}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                </View>
-              ) : null}
-
-              <Field
-                label="Court"
-                value={scheduleCourt}
-                onChangeText={setScheduleCourt}
-                placeholder="Court 1"
-              />
-
-              <View className="flex-row justify-end gap-2 border-t border-border pt-3">
-                <Button label="Cancel" onPress={() => setEditingId(null)} />
-                <Button label="Save schedule" variant="primary" onPress={saveSchedule} />
-              </View>
-            </View>
-          </ScrollView>
+        <View className="flex-col gap-4 md:flex-row">
+          <Field
+            className="flex-1"
+            label="Date"
+            value={scheduleDate}
+            onChangeText={setScheduleDate}
+            placeholder="YYYY-MM-DD"
+            required
+          />
+          <Field
+            className="flex-1"
+            label="Start time"
+            value={scheduleTime}
+            onChangeText={setScheduleTime}
+            placeholder="16:00"
+            required
+          />
         </View>
-      </Modal>
+
+        <Field
+          label="Venue"
+          value={scheduleVenue}
+          onChangeText={setScheduleVenue}
+          placeholder="Venue name"
+          required
+        />
+
+        {venues.length ? (
+          <View className="gap-2">
+            <Text className="text-[13px] font-medium text-foreground">Saved venues</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {venues.map((venue) => (
+                <Pressable
+                  key={venue.id}
+                  onPress={() => {
+                    setScheduleVenue(venue.name);
+                    if (venue.courts[0]) setScheduleCourt(venue.courts[0]);
+                  }}
+                  className={`rounded-lg border px-3 py-2 ${
+                    scheduleVenue === venue.name
+                      ? 'border-accent bg-accent-soft'
+                      : 'border-border bg-surface'
+                  }`}
+                >
+                  <Text
+                    className={`text-[12px] font-medium ${
+                      scheduleVenue === venue.name
+                        ? 'text-accent-text'
+                        : 'text-foreground-secondary'
+                    }`}
+                  >
+                    {venue.name}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
+        <Field
+          label="Court"
+          value={scheduleCourt}
+          onChangeText={setScheduleCourt}
+          placeholder="Court 1"
+        />
+      </ModalSheet>
     </ScreenShell>
   );
 }

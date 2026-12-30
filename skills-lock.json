@@ -1,5 +1,12 @@
 {
   "skills": {
+    "gluestack-ui-v5": {
+      "commit": "12ba10a0df78a65934d15fb217d9c89df949f826",
+      "computedHash": "70e15d32919cd3aa1742271c9289e59a6d1a005d4eb9539ba262998fbf1f0834",
+      "skillPath": ".agents/skills/gluestack-ui-v5/SKILL.md",
+      "source": "gluestack/agent-skills",
+      "sourceType": "github"
+    },
     "plantuml": {
       "commit": "81f2a0037d5510031ea9bd3fb668fd454ac2cfad",
       "computedHash": "13648138aa73b07cb7bff9b4a02811bf833ecd699727438866c3a0c36f1cfa00",

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { AuthRequired } from '@/components/auth/auth-required';
 import {
@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
+import { ModalSheet } from '@/components/ui/modal-sheet';
 import { Notice } from '@/components/ui/notice';
 import { PageHeading, SectionTitle } from '@/components/ui/page-heading';
 import { ScreenShell } from '@/components/ui/screen-shell';
@@ -408,170 +409,148 @@ export default function RolesScreen() {
         </Card>
       </View>
 
-      <Modal
+      <ModalSheet
         visible={Boolean(editingUser)}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setEditingUser(null)}
+        onClose={() => setEditingUser(null)}
+        title="Change user role"
+        subtitle={`${editingUser?.name} · ${editingUser?.email}`}
+        actions={
+          <>
+            <Button label="Cancel" onPress={() => setEditingUser(null)} />
+            <Button
+              label="Save role"
+              variant="primary"
+              disabled={editingUser?.role === draftRole}
+              onPress={saveRole}
+            />
+          </>
+        }
       >
-        <View className="flex-1 items-center justify-center bg-black/50 p-4">
-          <View className="w-full max-w-[460px] gap-4 rounded-2xl border border-border bg-surface p-5">
-            <View className="gap-1">
-              <Text className="text-lg font-semibold text-foreground">Change user role</Text>
-              <Text className="text-[13px] text-foreground-secondary">
-                {editingUser?.name} · {editingUser?.email}
-              </Text>
-            </View>
-            <View className="gap-2">
-              {ROLE_ORDER.map((role) => {
-                const meta = ROLE_META[role];
-                const selected = draftRole === role;
-                return (
-                  <Pressable
-                    key={role}
-                    onPress={() => setDraftRole(role)}
-                    className={`flex-row items-start gap-3 rounded-xl border p-3 ${
-                      selected ? 'border-accent bg-accent-soft' : 'border-border bg-surface'
-                    }`}
-                  >
-                    <RoleMark role={role} size="sm" />
-                    <View className="flex-1">
-                      <Text className="text-[13px] font-semibold text-foreground">
-                        {meta.label}
-                      </Text>
-                      <Text className="text-[11px] leading-5 text-foreground-muted">
-                        {meta.tagline}
-                      </Text>
-                    </View>
-                    <View
-                      className={`mt-1 h-4 w-4 rounded-full border-2 ${
-                        selected ? 'border-accent bg-accent' : 'border-border-strong'
-                      }`}
-                    />
-                  </Pressable>
-                );
-              })}
-            </View>
-            <View className="flex-row justify-end gap-2 border-t border-border pt-3">
-              <Button label="Cancel" onPress={() => setEditingUser(null)} />
-              <Button
-                label="Save role"
-                variant="primary"
-                disabled={editingUser?.role === draftRole}
-                onPress={saveRole}
-              />
-            </View>
+        <View className="gap-2">
+          {ROLE_ORDER.map((role) => {
+            const meta = ROLE_META[role];
+            const selected = draftRole === role;
+            return (
+              <Pressable
+                key={role}
+                onPress={() => setDraftRole(role)}
+                className={`flex-row items-start gap-3 rounded-xl border p-3 ${
+                  selected ? 'border-accent bg-accent-soft' : 'border-border bg-surface'
+                }`}
+              >
+                <RoleMark role={role} size="sm" />
+                <View className="flex-1">
+                  <Text className="text-[13px] font-semibold text-foreground">
+                    {meta.label}
+                  </Text>
+                  <Text className="text-[11px] leading-5 text-foreground-muted">
+                    {meta.tagline}
+                  </Text>
+                </View>
+                <View
+                  className={`mt-1 h-4 w-4 rounded-full border-2 ${
+                    selected ? 'border-accent bg-accent' : 'border-border-strong'
+                  }`}
+                />
+              </Pressable>
+            );
+          })}
+        </View>
+      </ModalSheet>
+
+      <ModalSheet
+        visible={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        title="Invite a member"
+        subtitle="Add a coach, player, team admin, match admin or committee member."
+        actions={
+          <>
+            <Button label="Cancel" onPress={() => setInviteOpen(false)} />
+            <Button label="Send invite" variant="primary" onPress={submitInvite} />
+          </>
+        }
+      >
+        {inviteError ? <Notice tone="danger" message={inviteError} /> : null}
+        <Field
+          label="Full name"
+          value={inviteName}
+          onChangeText={setInviteName}
+          placeholder="Member name"
+          autoCapitalize="words"
+          required
+        />
+        <View className="flex-col gap-4 md:flex-row">
+          <Field
+            className="flex-1"
+            label="Email"
+            value={inviteEmail}
+            onChangeText={setInviteEmail}
+            placeholder="name@rollball.test"
+            keyboardType="email-address"
+            required
+          />
+          <Field
+            className="flex-1"
+            label="Phone"
+            value={invitePhone}
+            onChangeText={setInvitePhone}
+            placeholder="+91 98220 00000"
+            keyboardType="phone-pad"
+          />
+        </View>
+        <View className="gap-2">
+          <Text className="text-[13px] font-medium text-foreground">Role</Text>
+          <View className="flex-row flex-wrap gap-2">
+            {ROLE_ORDER.map((role) => (
+              <Pressable
+                key={role}
+                onPress={() => setInviteRole(role)}
+                className={`rounded-lg border px-3 py-2 ${
+                  inviteRole === role
+                    ? 'border-accent bg-accent-soft'
+                    : 'border-border bg-surface'
+                }`}
+              >
+                <Text
+                  className={`text-[12px] font-medium ${
+                    inviteRole === role ? 'text-accent-text' : 'text-foreground-secondary'
+                  }`}
+                >
+                  {ROLE_META[role].shortLabel}
+                </Text>
+              </Pressable>
+            ))}
           </View>
         </View>
-      </Modal>
-
-      <Modal
-        visible={inviteOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setInviteOpen(false)}
-      >
-        <View className="flex-1 items-center justify-center bg-black/50 p-4">
-          <ScrollView
-            className="w-full max-w-[520px]"
-            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View className="gap-4 rounded-2xl border border-border bg-surface p-5">
-              <View className="gap-1">
-                <Text className="text-lg font-semibold text-foreground">Invite a member</Text>
-                <Text className="text-[13px] text-foreground-secondary">
-                  Add a coach, player, team admin, match admin or committee member.
-                </Text>
-              </View>
-              {inviteError ? <Notice tone="danger" message={inviteError} /> : null}
-              <Field
-                label="Full name"
-                value={inviteName}
-                onChangeText={setInviteName}
-                placeholder="Member name"
-                autoCapitalize="words"
-                required
-              />
-              <View className="flex-col gap-4 md:flex-row">
-                <Field
-                  className="flex-1"
-                  label="Email"
-                  value={inviteEmail}
-                  onChangeText={setInviteEmail}
-                  placeholder="name@rollball.test"
-                  keyboardType="email-address"
-                  required
-                />
-                <Field
-                  className="flex-1"
-                  label="Phone"
-                  value={invitePhone}
-                  onChangeText={setInvitePhone}
-                  placeholder="+91 98220 00000"
-                  keyboardType="phone-pad"
-                />
-              </View>
-              <View className="gap-2">
-                <Text className="text-[13px] font-medium text-foreground">Role</Text>
-                <View className="flex-row flex-wrap gap-2">
-                  {ROLE_ORDER.map((role) => (
-                    <Pressable
-                      key={role}
-                      onPress={() => setInviteRole(role)}
-                      className={`rounded-lg border px-3 py-2 ${
-                        inviteRole === role
-                          ? 'border-accent bg-accent-soft'
-                          : 'border-border bg-surface'
-                      }`}
-                    >
-                      <Text
-                        className={`text-[12px] font-medium ${
-                          inviteRole === role ? 'text-accent-text' : 'text-foreground-secondary'
-                        }`}
-                      >
-                        {ROLE_META[role].shortLabel}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
-              {TEAM_ROLES.includes(inviteRole) ? (
-                <View className="gap-2">
-                  <Text className="text-[13px] font-medium text-foreground">Team</Text>
-                  <View className="flex-row flex-wrap gap-2">
-                    {teams.map((team) => (
-                      <Pressable
-                        key={team.id}
-                        onPress={() => setInviteTeamId(team.id)}
-                        className={`rounded-lg border px-3 py-2 ${
-                          inviteTeamId === team.id
-                            ? 'border-accent bg-accent-soft'
-                            : 'border-border bg-surface'
-                        }`}
-                      >
-                        <Text
-                          className={`text-[12px] font-medium ${
-                            inviteTeamId === team.id
-                              ? 'text-accent-text'
-                              : 'text-foreground-secondary'
-                          }`}
-                        >
-                          {team.name}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                </View>
-              ) : null}
-              <View className="flex-row justify-end gap-2 border-t border-border pt-3">
-                <Button label="Cancel" onPress={() => setInviteOpen(false)} />
-                <Button label="Send invite" variant="primary" onPress={submitInvite} />
-              </View>
+        {TEAM_ROLES.includes(inviteRole) ? (
+          <View className="gap-2">
+            <Text className="text-[13px] font-medium text-foreground">Team</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {teams.map((team) => (
+                <Pressable
+                  key={team.id}
+                  onPress={() => setInviteTeamId(team.id)}
+                  className={`rounded-lg border px-3 py-2 ${
+                    inviteTeamId === team.id
+                      ? 'border-accent bg-accent-soft'
+                      : 'border-border bg-surface'
+                  }`}
+                >
+                  <Text
+                    className={`text-[12px] font-medium ${
+                      inviteTeamId === team.id
+                        ? 'text-accent-text'
+                        : 'text-foreground-secondary'
+                    }`}
+                  >
+                    {team.name}
+                  </Text>
+                </Pressable>
+              ))}
             </View>
-          </ScrollView>
-        </View>
-      </Modal>
+          </View>
+        ) : null}
+      </ModalSheet>
     </ScreenShell>
   );
 }
