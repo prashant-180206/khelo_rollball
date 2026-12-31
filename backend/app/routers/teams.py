@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -39,7 +39,7 @@ def _check_team_access(user: User, team: Team, write: bool = False) -> None:
 
 
 def _team_query_for(user: User):
-    stmt = select(Team).order_by(Team.created_at.desc())
+    stmt = select(Team).order_by(Team.created_at.desc(), Team.id)
     if not _can_view_all_teams(user):
         stmt = stmt.where(Team.id == user.team_id) if user.team_id else stmt.where(Team.id == "__none__")
     return stmt
@@ -54,8 +54,8 @@ def list_teams(
     category: str | None = None,
     age_group: str | None = None,
     is_active: bool | None = None,
-    limit: int = Query(default=200, le=500),
-    offset: int = 0,
+    limit: int = Query(default=200, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
@@ -91,9 +91,8 @@ def list_teams(
             raise HTTPException(status_code=422, detail="Invalid age group") from exc
     if is_active is not None:
         stmt = stmt.where(Team.is_active == is_active)
-    teams = db.scalars(stmt).all()
-    total = len(teams)
-    teams = teams[offset : offset + limit]
+    total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
+    teams = db.scalars(stmt.offset(offset).limit(limit)).all()
     return {"teams": [team_out(t) for t in teams], "total": total}
 
 
@@ -273,12 +272,12 @@ def list_all_players(
     team_id: str | None = None,
     status_filter: str | None = Query(default=None, alias="status"),
     include_inactive: bool = False,
-    limit: int = Query(default=200, le=500),
-    offset: int = 0,
+    limit: int = Query(default=200, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    stmt = select(Player).order_by(Player.full_name)
+    stmt = select(Player).order_by(Player.full_name, Player.id)
     if not _can_view_all_teams(user):
         stmt = stmt.where(Player.team_id == user.team_id if user.team_id else Player.id == "__none__")
     elif team_id:
@@ -296,9 +295,8 @@ def list_all_players(
                 Player.jersey_no.ilike(needle),
             )
         )
-    players = db.scalars(stmt).all()
-    total = len(players)
-    players = players[offset : offset + limit]
+    total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
+    players = db.scalars(stmt.offset(offset).limit(limit)).all()
     return {
         "players": [{**player_out(p), "team_name": p.team.name if p.team else ""} for p in players],
         "total": total,

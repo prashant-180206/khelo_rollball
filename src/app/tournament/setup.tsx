@@ -8,9 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
+import { PaginationControls } from '@/components/ui/pagination-controls';
 import { PageHeading, SectionTitle, StatTile } from '@/components/ui/page-heading';
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { useAuth } from '@/context/auth-context';
+import { usePagedItems } from '@/hooks/use-paged-items';
 import { useTournament } from '@/context/tournament-context';
 import { getErrorMessage } from '@/api/client';
 import {
@@ -86,6 +88,7 @@ export default function TournamentSetupScreen() {
   const [previewSignature, setPreviewSignature] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const teamPage = usePagedItems(teams, { resetKey: tournament.id });
 
   useEffect(() => {
     if (!tournament.id) return;
@@ -554,7 +557,7 @@ export default function TournamentSetupScreen() {
             }
           />
           <View className="flex-row flex-wrap gap-3">
-            {teams.map((team) => {
+            {teamPage.pageItems.map((team) => {
               const selected = selectedTeamIds.includes(team.id);
               const statusMeta = TEAM_STATUS_META[team.status];
               return (
@@ -588,6 +591,13 @@ export default function TournamentSetupScreen() {
               );
             })}
           </View>
+          <PaginationControls
+            page={teamPage.page}
+            pageSize={teamPage.pageSize}
+            totalItems={teamPage.totalItems}
+            totalPages={teamPage.totalPages}
+            onPageChange={teamPage.setPage}
+          />
         </Card>
 
         <Card className="gap-4">

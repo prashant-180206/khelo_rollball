@@ -23,6 +23,7 @@ export * from './hTTPValidationError';
 export * from './inviteCreate';
 export * from './listAllPlayersParams';
 export * from './listEventsParams';
+export * from './listFixturesParams';
 export * from './listInvitesParams';
 export * from './listMatchesParams';
 export * from './listTeamPlayersParams';

@@ -4,6 +4,8 @@ import { Platform } from 'react-native';
 const ACCESS_TOKEN_KEY = 'rollball.access_token';
 const REFRESH_TOKEN_KEY = 'rollball.refresh_token';
 
+let legacyTokensCleared = false;
+
 export type ApiError = Error & {
   status: number;
   detail: unknown;
@@ -22,12 +24,35 @@ export class ApiRequestError extends Error implements ApiError {
 }
 
 function webStorage(): Storage | null {
+  let storage: Storage | null = null;
   try {
-    if (typeof globalThis.localStorage !== 'undefined') return globalThis.localStorage;
+    if (typeof globalThis.sessionStorage !== 'undefined') {
+      storage = globalThis.sessionStorage;
+    }
   } catch {
-    // ignore storage access failures
+    return null;
   }
-  return null;
+
+  if (!legacyTokensCleared) {
+    legacyTokensCleared = true;
+    try {
+      const legacyStorage = globalThis.localStorage;
+      const access = legacyStorage?.getItem(ACCESS_TOKEN_KEY);
+      const refresh = legacyStorage?.getItem(REFRESH_TOKEN_KEY);
+      if (storage && access && !storage.getItem(ACCESS_TOKEN_KEY)) {
+        storage.setItem(ACCESS_TOKEN_KEY, access);
+      }
+      if (storage && refresh && !storage.getItem(REFRESH_TOKEN_KEY)) {
+        storage.setItem(REFRESH_TOKEN_KEY, refresh);
+      }
+      legacyStorage?.removeItem(ACCESS_TOKEN_KEY);
+      legacyStorage?.removeItem(REFRESH_TOKEN_KEY);
+    } catch {
+      // Storage may be unavailable in private browsing contexts.
+    }
+  }
+
+  return storage;
 }
 
 let accessToken: string | null = null;

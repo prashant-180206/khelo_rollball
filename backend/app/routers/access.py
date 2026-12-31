@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -135,12 +135,12 @@ def list_users(
     role: str | None = None,
     status_filter: str | None = Query(default=None, alias="status"),
     team_id: str | None = None,
-    limit: int = Query(default=100, le=500),
-    offset: int = 0,
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    stmt = select(User).order_by(User.created_at.desc())
+    stmt = select(User).order_by(User.created_at.desc(), User.id)
     if q:
         needle = f"%{q.lower()}%"
         stmt = stmt.where(or_(User.email.ilike(needle), User.full_name.ilike(needle), User.phone.ilike(needle)))
@@ -151,15 +151,14 @@ def list_users(
             raise HTTPException(status_code=422, detail="Invalid user status") from exc
     if team_id:
         stmt = stmt.where(User.team_id == team_id)
-    users = db.scalars(stmt).all()
     if role:
         try:
             wanted = AccountRole(role)
         except ValueError:
             wanted = role
-        users = [u for u in users if any(r.code == wanted for r in u.roles)]
-    total = len(users)
-    users = users[offset : offset + limit]
+        stmt = stmt.where(User.role_links.any(UserRole.role.has(Role.code == wanted)))
+    total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
+    users = db.scalars(stmt.offset(offset).limit(limit)).all()
     return {"users": [user_out(u) for u in users], "total": total}
 
 

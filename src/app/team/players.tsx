@@ -7,9 +7,12 @@ import { StatusPill } from '@/components/auth/role-badge';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
+import { PaginationControls } from '@/components/ui/pagination-controls';
 import { PageHeading, SectionTitle, StatTile } from '@/components/ui/page-heading';
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { useAuth } from '@/context/auth-context';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { usePagedItems } from '@/hooks/use-paged-items';
 import {
   PLAYER_STATUS_META,
   hasPermission,
@@ -29,17 +32,47 @@ export default function PlayersScreen() {
   const { user, currentTeam, currentPlayers, players, teams, teamName, removePlayer, updatePlayer } =
     useAuth();
   const [query, setQuery] = useState('');
+  const debouncedQuery = useDebouncedValue(query);
   const [status, setStatus] = useState<PlayerStatus | 'all'>('all');
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const isTeamMember = Boolean(
+    user && ['team_admin', 'coach', 'player'].includes(user.role),
+  );
+  const canManage = Boolean(user && hasPermission(user.role, 'player.register'));
+  const canView = Boolean(user && hasPermission(user.role, 'roster.view'));
+
+  const sourcePlayers: PlayerRecord[] = isTeamMember && currentTeam
+    ? currentPlayers
+    : isTeamMember && !currentTeam
+      ? []
+      : players;
+
+  const q = debouncedQuery.trim().toLowerCase();
+  const filtered = sourcePlayers.filter((player) => {
+    const matchesStatus = status === 'all' || player.status === status;
+    const matchesQuery =
+      !q ||
+      player.name.toLowerCase().includes(q) ||
+      player.jerseyNo.toLowerCase().includes(q) ||
+      player.position.toLowerCase().includes(q) ||
+      player.email.toLowerCase().includes(q);
+    return matchesStatus && matchesQuery;
+  });
+  const playerPage = usePagedItems(filtered, { resetKey: `${q}:${status}` });
+
+  const counts = {
+    total: sourcePlayers.length,
+    active: sourcePlayers.filter((player) => player.status === 'active').length,
+    pending: sourcePlayers.filter((player) => player.status === 'pending').length,
+    injured: sourcePlayers.filter((player) => player.status === 'injured').length,
+    suspended: sourcePlayers.filter((player) => player.status === 'suspended').length,
+  };
+
   if (!user) {
     return <AuthRequired title="Sign in to view the player roster" />;
   }
-
-  const isTeamMember = user.role === 'team_admin' || user.role === 'coach' || user.role === 'player';
-  const canManage = hasPermission(user.role, 'player.register');
-  const canView = hasPermission(user.role, 'roster.view');
 
   if (!canView) {
     return (
@@ -59,32 +92,6 @@ export default function PlayersScreen() {
       </ScreenShell>
     );
   }
-
-  const sourcePlayers: PlayerRecord[] = isTeamMember && currentTeam
-    ? currentPlayers
-    : isTeamMember && !currentTeam
-      ? []
-      : players;
-
-  const q = query.trim().toLowerCase();
-  const filtered = sourcePlayers.filter((player) => {
-    const matchesStatus = status === 'all' || player.status === status;
-    const matchesQuery =
-      !q ||
-      player.name.toLowerCase().includes(q) ||
-      player.jerseyNo.toLowerCase().includes(q) ||
-      player.position.toLowerCase().includes(q) ||
-      player.email.toLowerCase().includes(q);
-    return matchesStatus && matchesQuery;
-  });
-
-  const counts = {
-    total: sourcePlayers.length,
-    active: sourcePlayers.filter((player) => player.status === 'active').length,
-    pending: sourcePlayers.filter((player) => player.status === 'pending').length,
-    injured: sourcePlayers.filter((player) => player.status === 'injured').length,
-    suspended: sourcePlayers.filter((player) => player.status === 'suspended').length,
-  };
 
   const isOwnPlayer = (player: PlayerRecord) =>
     user.role === 'player' && player.email.toLowerCase() === user.email.toLowerCase();
@@ -188,7 +195,7 @@ export default function PlayersScreen() {
             </View>
           ) : (
             <View className="flex-row flex-wrap gap-3">
-              {filtered.map((player) => {
+              {playerPage.pageItems.map((player) => {
                 const statusMeta = PLAYER_STATUS_META[player.status];
                 const confirming = confirmId === player.id;
                 return (
@@ -309,6 +316,13 @@ export default function PlayersScreen() {
               })}
             </View>
           )}
+          <PaginationControls
+            page={playerPage.page}
+            pageSize={playerPage.pageSize}
+            totalItems={playerPage.totalItems}
+            totalPages={playerPage.totalPages}
+            onPageChange={playerPage.setPage}
+          />
         </View>
 
         {!isTeamMember ? (

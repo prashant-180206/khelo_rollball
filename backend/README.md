@@ -92,6 +92,8 @@ backend/
 - `PATCH /tournaments/{id}/fixtures/{match_id}` — reschedule court/date/time and enforce allowed slots/conflicts
 - `GET /tournaments/{id}/standings`
 
+List endpoints accept `limit` and `offset` for pagination (limit 1-500). Matches, teams, players and users have bounded default page sizes; tournament and fixture lists remain unbounded unless a limit is supplied.
+
 ### Matches, setup, live operations & scoresheets
 - `GET/POST /matches`, `GET/PATCH/DELETE /matches/{id}`
 - `PATCH /matches/{id}/setup` — teams, toss, court, schedule, status

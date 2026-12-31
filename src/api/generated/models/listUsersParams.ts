@@ -11,7 +11,11 @@ export type ListUsersParams = {
   role?: string | null;
   status?: string | null;
   team_id?: string | null;
-  /** @maximum 500 */
+  /**
+   * @minimum 1
+   * @maximum 500
+   */
   limit?: number;
+  /** @minimum 0 */
   offset?: number;
 };

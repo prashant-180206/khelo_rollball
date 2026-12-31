@@ -28,6 +28,7 @@ import type {
   FixtureScheduleRequest,
   GenerateFixturesRequest,
   HTTPValidationError,
+  ListFixturesParams,
   ListTournamentsParams,
   TournamentCreate,
   TournamentGroupCreate,
@@ -1566,20 +1567,29 @@ export type listFixturesResponseError = (listFixturesResponse422) & {
 
 export type listFixturesResponse = (listFixturesResponseSuccess | listFixturesResponseError)
 
-export const getListFixturesUrl = (tournamentId: string,) => {
+export const getListFixturesUrl = (tournamentId: string,
+    params?: ListFixturesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tournaments/${tournamentId}/fixtures`
+  return stringifiedParams.length > 0 ? `/api/v1/tournaments/${tournamentId}/fixtures?${stringifiedParams}` : `/api/v1/tournaments/${tournamentId}/fixtures`
 }
 
 /**
  * @summary List Fixtures
  */
-export const listFixtures = async (tournamentId: string, options?: Parameters<typeof apiClient>[1]): Promise<listFixturesResponse> => {
+export const listFixtures = async (tournamentId: string,
+    params?: ListFixturesParams, options?: Parameters<typeof apiClient>[1]): Promise<listFixturesResponse> => {
 
-  return apiClient<listFixturesResponse>(getListFixturesUrl(tournamentId),
+  return apiClient<listFixturesResponse>(getListFixturesUrl(tournamentId,params),
   {
     ...options,
     method: 'GET'
@@ -1592,24 +1602,26 @@ export const listFixtures = async (tournamentId: string, options?: Parameters<ty
 
 
 
-export const getListFixturesQueryKey = (tournamentId: string,) => {
+export const getListFixturesQueryKey = (tournamentId: string,
+    params?: ListFixturesParams,) => {
     const queryKey = [
-    `/api/v1/tournaments/${tournamentId}/fixtures`
+    `/api/v1/tournaments/${tournamentId}/fixtures`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listFixtures>>, HTTPValidationError>;
     }
 
 
-export const getListFixturesQueryOptions = <TData = Awaited<ReturnType<typeof listFixtures>>, TError = HTTPValidationError>(tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+export const getListFixturesQueryOptions = <TData = Awaited<ReturnType<typeof listFixtures>>, TError = HTTPValidationError>(tournamentId: string,
+    params?: ListFixturesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListFixturesQueryKey(tournamentId);
+  const queryKey =  queryOptions?.queryKey ?? getListFixturesQueryKey(tournamentId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFixtures>>> = ({ signal }) => listFixtures(tournamentId, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFixtures>>> = ({ signal }) => listFixtures(tournamentId,params, { signal, ...requestOptions });
 
 
 
@@ -1624,7 +1636,8 @@ export type ListFixturesQueryError = HTTPValidationError
 
 /** @summary List Fixtures */
 export function useListFixtures<TData = Awaited<ReturnType<typeof listFixtures>>, TError = HTTPValidationError>(
- tournamentId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>> & Pick<
+ tournamentId: string,
+    params: undefined |  ListFixturesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listFixtures>>,
           TError,
@@ -1635,7 +1648,8 @@ export function useListFixtures<TData = Awaited<ReturnType<typeof listFixtures>>
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFixtures>>, TError> }
 /** @summary List Fixtures */
 export function useListFixtures<TData = Awaited<ReturnType<typeof listFixtures>>, TError = HTTPValidationError>(
- tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>> & Pick<
+ tournamentId: string,
+    params?: ListFixturesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listFixtures>>,
           TError,
@@ -1646,16 +1660,18 @@ export function useListFixtures<TData = Awaited<ReturnType<typeof listFixtures>>
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFixtures>>, TError> }
 /** @summary List Fixtures */
 export function useListFixtures<TData = Awaited<ReturnType<typeof listFixtures>>, TError = HTTPValidationError>(
- tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ tournamentId: string,
+    params?: ListFixturesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFixtures>>, TError> }
 /** @summary List Fixtures */
 export function useListFixtures<TData = Awaited<ReturnType<typeof listFixtures>>, TError = HTTPValidationError>(
- tournamentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ tournamentId: string,
+    params?: ListFixturesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFixtures>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFixtures>>, TError> } {
 
-  const queryOptions = getListFixturesQueryOptions(tournamentId,options)
+  const queryOptions = getListFixturesQueryOptions(tournamentId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFixtures>>, TError> };
 

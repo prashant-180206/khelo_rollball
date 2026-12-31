@@ -52,6 +52,7 @@ Navigation is handled by the shared header (`src/components/ui/app-header.tsx`) 
 - Role-based workspace for `player`, `team_admin`, `coach`, `match_admin` and `match_handling_committee`.
 - Team admin tools: edit team information, register / edit / remove players, manage availability, captaincy and status.
 - Role management: role cards, permission matrix, searchable user directory, role changes, invitations and account suspension.
+- Player roster, user directory, team selection and fixture lists are paginated; roster and user-directory searches are debounced.
 - Match admin workspace: fixture scheduling, official assignment and match status progression.
 - Tournament setup: competition templates, age-group timing presets, team selection and random fixture generation for league, knockout and group + knockout formats.
 - Venues & dates desk: tournament managers can add venues and courts, then assign dates, times and venues to generated fixtures later.
@@ -117,6 +118,7 @@ Navigation is handled by the shared header (`src/components/ui/app-header.tsx`) 
 | Animation / gestures | React Native Reanimated `4.7.1`, Gesture Handler `~3.3.0`, Worklets `0.13.3` |
 | PDF / printing | `expo-print ~58.0.9` |
 | File sharing | `expo-sharing ~58.0.25` |
+| Web token storage | Tab-scoped `sessionStorage`; native token storage remains in memory |
 | Web | `react-native-web ~0.21.4`, Expo Router web output |
 | Other Expo modules | `expo-constants`, `expo-device`, `expo-font`, `expo-image`, `expo-linking`, `expo-splash-screen`, `expo-status-bar`, `expo-system-ui`, `expo-web-browser`, `expo-symbols`, `expo-glass-effect`, `@expo/ui` |
 

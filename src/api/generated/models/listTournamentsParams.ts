@@ -12,4 +12,7 @@ export type ListTournamentsParams = {
   format?: string | null;
   category?: string | null;
   age_group?: string | null;
+  limit?: number | null;
+  /** @minimum 0 */
+  offset?: number;
 };

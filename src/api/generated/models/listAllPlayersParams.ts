@@ -11,7 +11,11 @@ export type ListAllPlayersParams = {
   team_id?: string | null;
   status?: string | null;
   include_inactive?: boolean;
-  /** @maximum 500 */
+  /**
+   * @minimum 1
+   * @maximum 500
+   */
   limit?: number;
+  /** @minimum 0 */
   offset?: number;
 };

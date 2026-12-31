@@ -316,7 +316,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
       ? mapTournament(selected, teamRows)
       : EMPTY_TOURNAMENT;
 
-  const fixturesQuery = useListFixtures(tournament.id, {
+  const fixturesQuery = useListFixtures(tournament.id, undefined, {
     query: { enabled: authenticated && Boolean(tournament.id) },
   });
   const fixtureRows = apiBody<{ matches: BackendMatch[] }>(fixturesQuery.data)?.matches ?? [];

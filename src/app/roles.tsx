@@ -13,9 +13,12 @@ import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { ModalSheet } from '@/components/ui/modal-sheet';
 import { Notice } from '@/components/ui/notice';
+import { PaginationControls } from '@/components/ui/pagination-controls';
 import { PageHeading, SectionTitle } from '@/components/ui/page-heading';
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { useAuth } from '@/context/auth-context';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { usePagedItems } from '@/hooks/use-paged-items';
 import {
   PERMISSION_LABELS,
   ROLE_LIST,
@@ -59,6 +62,7 @@ export default function RolesScreen() {
   } = useAuth();
 
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('all');
   const [notice, setNotice] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<AppUser | null>(null);
@@ -71,12 +75,8 @@ export default function RolesScreen() {
   const [inviteTeamId, setInviteTeamId] = useState(teams[0]?.id ?? '');
   const [inviteError, setInviteError] = useState<string | null>(null);
 
-  if (!user) {
-    return <AuthRequired title="Sign in to view role management" />;
-  }
-
-  const canManage = hasPermission(user.role, 'roles.manage');
-  const q = search.trim().toLowerCase();
+  const canManage = Boolean(user && hasPermission(user.role, 'roles.manage'));
+  const q = debouncedSearch.trim().toLowerCase();
 
   const filteredUsers = users.filter((item) => {
     const matchesRole = roleFilter === 'all' || item.role === roleFilter;
@@ -88,6 +88,11 @@ export default function RolesScreen() {
       teamName(item.teamId).toLowerCase().includes(q);
     return matchesRole && matchesQuery;
   });
+  const userPage = usePagedItems(filteredUsers, { resetKey: `${q}:${roleFilter}` });
+
+  if (!user) {
+    return <AuthRequired title="Sign in to view role management" />;
+  }
 
   const openRoleModal = (target: AppUser) => {
     setEditingUser(target);
@@ -308,7 +313,7 @@ export default function RolesScreen() {
           </View>
 
           <View className="flex-row flex-wrap gap-3">
-            {filteredUsers.map((item) => {
+            {userPage.pageItems.map((item) => {
               const statusMeta = USER_STATUS_META[item.status];
               const isSelf = item.id === user.id;
               return (
@@ -377,6 +382,13 @@ export default function RolesScreen() {
               );
             })}
           </View>
+          <PaginationControls
+            page={userPage.page}
+            pageSize={userPage.pageSize}
+            totalItems={userPage.totalItems}
+            totalPages={userPage.totalPages}
+            onPageChange={userPage.setPage}
+          />
           {!filteredUsers.length ? (
             <View className="items-center rounded-xl border border-dashed border-border-strong bg-surface px-4 py-8">
               <Text className="text-[13px] text-foreground-muted">

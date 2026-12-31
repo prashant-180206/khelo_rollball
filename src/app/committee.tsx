@@ -10,9 +10,11 @@ import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { ModalSheet } from '@/components/ui/modal-sheet';
 import { Notice } from '@/components/ui/notice';
+import { PaginationControls } from '@/components/ui/pagination-controls';
 import { PageHeading, SectionTitle, StatTile } from '@/components/ui/page-heading';
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { useAuth } from '@/context/auth-context';
+import { usePagedItems } from '@/hooks/use-paged-items';
 import { useTournament } from '@/context/tournament-context';
 import { getGetScoresheetQueryKey, getGetScoresheetQueryOptions, useVerifyScoresheet } from '@/api/generated/endpoints';
 import { responseData } from '@/api/response';
@@ -35,6 +37,7 @@ export default function CommitteeScreen() {
   const [reviewTeam, setReviewTeam] = useState<TeamInfo | null>(null);
   const [reviewAction, setReviewAction] = useState<ReviewAction>('approve');
   const [reviewNote, setReviewNote] = useState('');
+  const teamPage = usePagedItems(teams, { resetKey: user?.id });
   const completedFixtures = fixtures.filter((fixture) => fixture.status === 'completed');
   const queryClient = useQueryClient();
   const verifyScoresheet = useVerifyScoresheet();
@@ -186,7 +189,7 @@ export default function CommitteeScreen() {
             <Notice tone="info" message="No teams have registered yet." />
           ) : (
             <View className="flex-row flex-wrap gap-3">
-              {teams.map((team) => {
+              {teamPage.pageItems.map((team) => {
                 const statusMeta = TEAM_STATUS_META[team.status];
                 const rosterCount = players.filter((player) => player.teamId === team.id).length;
                 const teamAdmin = users.find(
@@ -256,6 +259,13 @@ export default function CommitteeScreen() {
               })}
             </View>
           )}
+          <PaginationControls
+            page={teamPage.page}
+            pageSize={teamPage.pageSize}
+            totalItems={teamPage.totalItems}
+            totalPages={teamPage.totalPages}
+            onPageChange={teamPage.setPage}
+          />
         </View>
 
         <View className="flex-col gap-4 lg:flex-row">

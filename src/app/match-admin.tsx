@@ -9,9 +9,11 @@ import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { ModalSheet } from '@/components/ui/modal-sheet';
 import { Notice } from '@/components/ui/notice';
+import { PaginationControls } from '@/components/ui/pagination-controls';
 import { PageHeading, SectionTitle, StatTile } from '@/components/ui/page-heading';
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { useAuth } from '@/context/auth-context';
+import { usePagedItems } from '@/hooks/use-paged-items';
 import { useTournament } from '@/context/tournament-context';
 import {
   hasPermission,
@@ -40,6 +42,7 @@ function OfficialRow({ label, value }: { label: string; value: string }) {
 export default function MatchAdminScreen() {
   const { user, teams } = useAuth();
   const { tournament, fixtures, updateFixture, addFixture } = useTournament();
+  const fixturePage = usePagedItems(fixtures, { resetKey: tournament.id });
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; message: string } | null>(null);
   const [assigning, setAssigning] = useState<Fixture | null>(null);
   const [referee1, setReferee1] = useState('');
@@ -235,7 +238,7 @@ export default function MatchAdminScreen() {
         <View className="gap-3">
           <SectionTitle title="Fixtures" subtitle={`${fixtures.length} matches in competition`} />
           <View className="flex-row flex-wrap gap-3">
-            {fixtures.map((fixture) => {
+            {fixturePage.pageItems.map((fixture) => {
               const statusMeta = FIXTURE_STATUS_META[fixture.status];
               const officialsReady =
                 fixture.officials.referee1 &&
@@ -310,6 +313,13 @@ export default function MatchAdminScreen() {
               );
             })}
           </View>
+          <PaginationControls
+            page={fixturePage.page}
+            pageSize={fixturePage.pageSize}
+            totalItems={fixturePage.totalItems}
+            totalPages={fixturePage.totalPages}
+            onPageChange={fixturePage.setPage}
+          />
         </View>
       </View>
 

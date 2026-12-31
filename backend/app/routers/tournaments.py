@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -65,10 +65,12 @@ def list_tournaments(
     format_filter: str | None = Query(default=None, alias="format"),
     category: str | None = None,
     age_group: str | None = None,
+    limit: int | None = Query(default=None, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    stmt = select(Tournament).order_by(Tournament.created_at.desc())
+    stmt = select(Tournament).order_by(Tournament.created_at.desc(), Tournament.id)
     if q:
         stmt = stmt.where(Tournament.name.ilike(f"%{q.lower()}%"))
     if status_filter:
@@ -91,8 +93,12 @@ def list_tournaments(
             stmt = stmt.where(Tournament.age_group == AgeGroup(age_group))
         except ValueError as exc:
             raise HTTPException(status_code=422, detail="Invalid age group") from exc
-    tournaments = db.scalars(stmt).all()
-    return {"tournaments": [tournament_out(t) for t in tournaments], "total": len(tournaments)}
+    total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
+    page_stmt = stmt.offset(offset)
+    if limit is not None:
+        page_stmt = page_stmt.limit(limit)
+    tournaments = db.scalars(page_stmt).all()
+    return {"tournaments": [tournament_out(t) for t in tournaments], "total": total}
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, operation_id="createTournament")
@@ -439,15 +445,28 @@ def generate_tournament_fixtures(
 @router.get("/{tournament_id}/fixtures", operation_id="listFixtures")
 def list_fixtures(
     tournament_id: str,
+    limit: int | None = Query(default=None, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    t = _get_tournament(db, tournament_id)
-    matches = sorted(
-        t.matches,
-        key=lambda m: (m.scheduled_date or utcnow().date(), m.start_time or parse_time("00:00"), m.match_no),
+    _get_tournament(db, tournament_id)
+    stmt = (
+        select(Match)
+        .where(Match.tournament_id == tournament_id)
+        .order_by(
+            func.coalesce(Match.scheduled_date, utcnow().date()),
+            func.coalesce(Match.start_time, parse_time("00:00")),
+            Match.match_no,
+            Match.id,
+        )
     )
-    return {"matches": [match_out(m) for m in matches], "total": len(matches)}
+    total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
+    page_stmt = stmt.offset(offset)
+    if limit is not None:
+        page_stmt = page_stmt.limit(limit)
+    matches = db.scalars(page_stmt).all()
+    return {"matches": [match_out(m) for m in matches], "total": total}
 
 
 @router.patch("/{tournament_id}/fixtures/{match_id}", operation_id="updateFixture")

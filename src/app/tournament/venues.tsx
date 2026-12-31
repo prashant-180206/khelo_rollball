@@ -9,10 +9,12 @@ import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { ModalSheet } from '@/components/ui/modal-sheet';
 import { Notice } from '@/components/ui/notice';
+import { PaginationControls } from '@/components/ui/pagination-controls';
 import { PageHeading, SectionTitle, StatTile } from '@/components/ui/page-heading';
 import { ScreenShell } from '@/components/ui/screen-shell';
 import { getErrorMessage } from '@/api/client';
 import { useAuth } from '@/context/auth-context';
+import { usePagedItems } from '@/hooks/use-paged-items';
 import { useTournament } from '@/context/tournament-context';
 import { hasPermission } from '@/lib/auth-data';
 import { countUnscheduledFixtures, isValidIsoDate } from '@/lib/tournament-data';
@@ -28,6 +30,7 @@ export default function TournamentVenuesScreen() {
     removeVenue,
     updateFixture,
   } = useTournament();
+  const fixturePage = usePagedItems(fixtures, { resetKey: tournament.id });
 
   const initialFixture = fixtureId ? fixtures.find((fixture) => fixture.id === fixtureId) : undefined;
   const [venueName, setVenueName] = useState('');
@@ -316,7 +319,7 @@ export default function TournamentVenuesScreen() {
             />
           ) : (
             <View className="flex-row flex-wrap gap-3">
-              {fixtures.map((fixture) => {
+              {fixturePage.pageItems.map((fixture) => {
                 const needsDate = fixture.date === 'TBD' || fixture.time === 'TBD';
                 const needsVenue = fixture.venue === 'TBD' || fixture.court === 'TBD';
                 return (
@@ -379,6 +382,13 @@ export default function TournamentVenuesScreen() {
               })}
             </View>
           )}
+          <PaginationControls
+            page={fixturePage.page}
+            pageSize={fixturePage.pageSize}
+            totalItems={fixturePage.totalItems}
+            totalPages={fixturePage.totalPages}
+            onPageChange={fixturePage.setPage}
+          />
         </View>
       </View>
 

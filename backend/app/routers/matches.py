@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -97,12 +97,17 @@ def list_matches(
     category: str | None = None,
     age_group: str | None = None,
     team_id: str | None = None,
-    limit: int = Query(default=200, le=500),
-    offset: int = 0,
+    limit: int = Query(default=200, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    stmt = select(Match).order_by(Match.scheduled_date, Match.start_time, Match.match_no)
+    stmt = select(Match).order_by(
+        Match.scheduled_date,
+        Match.start_time,
+        Match.match_no,
+        Match.id,
+    )
     if tournament_id:
         stmt = stmt.where(Match.tournament_id == tournament_id)
     if competition_id:
@@ -138,9 +143,8 @@ def list_matches(
 
         match_ids = db.scalars(select(MP.match_id).where(MP.team_id == team_id)).all()
         stmt = stmt.where(Match.id.in_(match_ids))
-    matches = db.scalars(stmt).all()
-    total = len(matches)
-    matches = matches[offset : offset + limit]
+    total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
+    matches = db.scalars(stmt.offset(offset).limit(limit)).all()
     return {"matches": [match_out(m) for m in matches], "total": total}
 
 
